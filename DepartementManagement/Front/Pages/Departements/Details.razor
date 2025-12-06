@@ -1,0 +1,450 @@
+@page "/departements/details/{Id:int}"
+@using BlazorApp2.Models
+@using BlazorApp2.Services
+@using BlazorApp2.Authorization
+@using BlazorApp2.Shared
+@inject IDepartementServices DepartementService
+@inject IEmployeeServices EmployeeService
+@inject NavigationManager Navigation
+@inject ToastService ToastService
+@inject AuthorizationService AuthService
+
+<RequireAuth RequirePermission="@Permissions.ViewDepartments">
+    <div class="min-h-screen bg-gradient-to-br from-slate-50 to-purple-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        @if (_isLoading)
+        {
+            <div class="flex justify-center items-center min-h-[400px]">
+                <div class="text-center">
+                    <div class="inline-block h-12 w-12 animate-spin rounded-full border-4 border-purple-600 border-t-transparent"></div>
+                    <p class="mt-4 text-gray-600">Loading department details...</p>
+                </div>
+            </div>
+        }
+        else if (_department == null)
+        {
+            <div class="text-center py-12">
+                <svg class="mx-auto h-24 w-24 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                </svg>
+                <h3 class="mt-4 text-xl font-semibold text-gray-900">Department not found</h3>
+                <p class="mt-2 text-gray-600">The department you're looking for doesn't exist or has been deleted.</p>
+                <button @onclick="@(() => Navigation.NavigateTo("/departements/list"))" class="mt-6 btn-primary" aria-label="Return to departments list">
+                    Back to Departments
+                </button>
+            </div>
+        }
+        else
+        {
+            <!-- Header -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <button @onclick="@(() => Navigation.NavigateTo("/departements/list"))" 
+                            class="inline-flex items-center text-gray-600 hover:text-gray-900 transition-colors"
+                            aria-label="Back to departments list">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Departments
+                    </button>
+                    <div class="flex gap-3">
+                        <Authorized Permission="@Permissions.ManageDepartments">
+                            <button @onclick="@(() => Navigation.NavigateTo($"/departements/edit/{Id}"))" 
+                                    class="btn-secondary"
+                                    aria-label="Edit department @Id">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                                Edit
+                            </button>
+                        </Authorized>
+                        <Authorized Permission="@Permissions.ManageDepartments">
+                            <button @onclick="DeleteDepartment" class="btn-danger" aria-label="Delete department @Id">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                                Delete
+                            </button>
+                        </Authorized>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-3">@_department.DepartmentName</h1>
+                            @if (!string.IsNullOrEmpty(_department.Description))
+                            {
+                                <p class="text-lg text-gray-600 mb-4">@_department.Description</p>
+                            }
+                            <div class="flex flex-wrap gap-3">
+                                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold @GetStatusColor(_department.Status)">
+                                    @_department.Status
+                                </span>
+                                @if (!string.IsNullOrEmpty(_department.Location))
+                                {
+                                    <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-blue-100 text-blue-800">
+                                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        </svg>
+                                        @_department.Location
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(_department.PhotoUrl))
+                        {
+                            <img src="@_department.PhotoUrl" alt="@_department.DepartmentName" class="w-32 h-32 rounded-xl object-cover shadow-md ml-6" />
+                        }
+                        else
+                        {
+                            <div class="w-32 h-32 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-4xl shadow-md ml-6">
+                                @_department.DepartmentName.Substring(0, 1).ToUpper()
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl shadow-lg p-6 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-purple-100 text-sm font-medium mb-1">Employees</p>
+                            <p class="text-3xl font-bold">@_employeeCount</p>
+                        </div>
+                        <svg class="w-12 h-12 text-purple-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                    </div>
+                    <p class="mt-2 text-sm text-purple-100">Total staff members</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl shadow-lg p-6 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-green-100 text-sm font-medium mb-1">Budget</p>
+                            <p class="text-3xl font-bold">@(_department.Budget?.ToString("C0") ?? "N/A")</p>
+                        </div>
+                        <svg class="w-12 h-12 text-green-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <p class="mt-2 text-sm text-green-100">Annual allocation</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl shadow-lg p-6 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-blue-100 text-sm font-medium mb-1">Manager</p>
+                            <p class="text-lg font-bold">@(_department.ManagerName ?? "Not assigned")</p>
+                        </div>
+                        <svg class="w-12 h-12 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <p class="mt-2 text-sm text-blue-100">Department head</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl shadow-lg p-6 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-orange-100 text-sm font-medium mb-1">Created</p>
+                            <p class="text-lg font-bold">@_department.CreatedAt.ToString("MMM yyyy")</p>
+                        </div>
+                        <svg class="w-12 h-12 text-orange-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <p class="mt-2 text-sm text-orange-100">Establishment date</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main Content -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Department Information -->
+                    <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                            <svg class="w-6 h-6 mr-3 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Department Information
+                        </h2>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <label class="text-sm font-medium text-gray-500">Department Name</label>
+                                <p class="mt-1 text-base font-semibold text-gray-900">@_department.DepartmentName</p>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-500">Status</label>
+                                <p class="mt-1 text-base font-semibold text-gray-900">@_department.Status</p>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-500">Manager</label>
+                                <p class="mt-1 text-base font-semibold text-gray-900">@(_department.ManagerName ?? "Not assigned")</p>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-500">Employee Count</label>
+                                <p class="mt-1 text-base font-semibold text-gray-900">@_employeeCount employees</p>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-500">Location</label>
+                                <p class="mt-1 text-base font-semibold text-gray-900">@(_department.Location ?? "Not specified")</p>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-500">Budget</label>
+                                <p class="mt-1 text-base font-semibold text-gray-900">@(_department.Budget?.ToString("C") ?? "Not set")</p>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(_department.Description))
+                        {
+                            <div class="mt-6 pt-6 border-t border-gray-200">
+                                <label class="text-sm font-medium text-gray-500 mb-2 block">Description</label>
+                                <p class="text-gray-700">@_department.Description</p>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(_department.Notes))
+                        {
+                            <div class="mt-6 pt-6 border-t border-gray-200">
+                                <label class="text-sm font-medium text-gray-500 mb-2 block">Notes</label>
+                                <p class="text-gray-700 whitespace-pre-line">@_department.Notes</p>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                            <svg class="w-6 h-6 mr-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                            Contact Information
+                        </h2>
+                        <div class="space-y-4">
+                            @if (!string.IsNullOrEmpty(_department.ContactEmail))
+                            {
+                                <div class="flex items-center">
+                                    <svg class="w-5 h-5 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                    </svg>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Email</p>
+                                        <a href="mailto:@_department.ContactEmail" class="text-blue-600 hover:text-blue-700 font-medium">@_department.ContactEmail</a>
+                                    </div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(_department.ContactPhone))
+                            {
+                                <div class="flex items-center">
+                                    <svg class="w-5 h-5 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                                    </svg>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Phone</p>
+                                        <a href="tel:@_department.ContactPhone" class="text-blue-600 hover:text-blue-700 font-medium">@_department.ContactPhone</a>
+                                    </div>
+                                </div>
+                            }
+                            @if (string.IsNullOrEmpty(_department.ContactEmail) && string.IsNullOrEmpty(_department.ContactPhone))
+                            {
+                                <p class="text-gray-500 text-center py-4">No contact information available</p>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Employees List -->
+                    <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                            <svg class="w-6 h-6 mr-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                            Department Employees
+                        </h2>
+
+                        @if (_employees != null && _employees.Any())
+                        {
+                            <div class="space-y-3">
+                                @foreach (var emp in _employees)
+                                {
+                                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                                         @onclick="@(() => Navigation.NavigateTo($"/employees/details/{emp.EmployeeId}"))">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                                                @emp.FirstName.Substring(0, 1).ToUpper()@emp.LastName.Substring(0, 1).ToUpper()
+                                            </div>
+                                            <div>
+                                                <p class="font-semibold text-gray-900">@emp.FirstName @emp.LastName</p>
+                                                <p class="text-sm text-gray-600">@emp.Email</p>
+                                            </div>
+                                        </div>
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                        </svg>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-8 text-gray-500">
+                                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                </svg>
+                                <p class="mt-2">No employees in this department</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                    <!-- Timeline -->
+                    <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Timeline</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                <div class="ml-4 flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Created</p>
+                                    <p class="text-sm text-gray-600">@_department.CreatedAt.ToString("MMM d, yyyy")</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0 w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                <div class="ml-4 flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Last Updated</p>
+                                    <p class="text-sm text-gray-600">@_department.UpdatedAt.ToString("MMM d, yyyy")</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl shadow-md p-6 border border-purple-100">
+                        <h3 class="text-lg font-bold text-gray-900 mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button @onclick="@(() => Navigation.NavigateTo($"/departements/edit/{Id}"))" 
+                                    class="w-full flex items-center justify-center px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 rounded-lg shadow-sm border border-gray-200 transition-colors"
+                                    aria-label="Edit department @Id">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                                Edit Department
+                            </button>
+                            <button @onclick="@(() => Navigation.NavigateTo("/employees/create"))" 
+                                    class="w-full flex items-center justify-center px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 rounded-lg shadow-sm border border-gray-200 transition-colors"
+                                    aria-label="Add new employee">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                Add Employee
+                            </button>
+                            <button class="w-full flex items-center justify-center px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 rounded-lg shadow-sm border border-gray-200 transition-colors"
+                                    aria-label="Generate department report">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    
+    private Departement? _department;
+    private List<Employee> _employees = new();
+    private int _employeeCount = 0;
+    private bool _isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _isLoading = true;
+            var departmentTask = DepartementService.GetDepartement(Id);
+            var employeesTask = EmployeeService.GetEmployees();
+            
+            await Task.WhenAll(departmentTask, employeesTask);
+            
+            _department = departmentTask.Result;
+            var allEmployees = employeesTask.Result;
+            
+            if (_department != null)
+            {
+                _employees = allEmployees.Where(e => e.DepartmentId == Id).ToList();
+                _employeeCount = _employees.Count;
+            }
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = ex.Message;
+            if (string.IsNullOrWhiteSpace(errorMessage))
+            {
+                errorMessage = "An unexpected error occurred while loading the department.";
+            }
+            ToastService.Show("Error", $"Failed to load department: {errorMessage}", ToastLevel.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Active" => "bg-green-100 text-green-800",
+            "Inactive" => "bg-red-100 text-red-800",
+            "Suspended" => "bg-yellow-100 text-yellow-800",
+            _ => "bg-gray-100 text-gray-800"
+        };
+    }
+
+    private async Task DeleteDepartment()
+    {
+        try
+        {
+            var success = await DepartementService.DeleteDepartement(Id);
+            if (success)
+            {
+                ToastService.Show("Success", "Department deleted successfully.", ToastLevel.Success);
+                await Task.Delay(500);
+                Navigation.NavigateTo("/departements/list");
+            }
+            else
+            {
+                ToastService.Show("Error", "Unable to delete department. Please try again.", ToastLevel.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = ex.Message;
+            if (string.IsNullOrWhiteSpace(errorMessage))
+            {
+                errorMessage = "An unexpected error occurred while deleting the department.";
+            }
+            ToastService.Show("Error", $"Failed to delete department: {errorMessage}", ToastLevel.Error);
+        }
+    }
+}
+</RequireAuth>

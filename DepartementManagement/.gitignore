@@ -1,0 +1,57 @@
+# Build results
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+
+# Visual Studio cache/options
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*~
+
+# IDE specific
+.idea/
+*.swp
+*.swo
+
+# NuGet
+*.nupkg
+.nuget/
+
+# Coverage
+coverage/
+*.coverage
+
+# Misc
+dist/
+build/
+.cache/
+.parcel-cache/

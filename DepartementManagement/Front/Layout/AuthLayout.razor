@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+@using BlazorApp2.Services
+
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div class="w-full max-w-md mx-4">
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <div class="text-center mb-8">
+                <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-600 shadow-lg mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 18.75h16.5M3.75 5.25h16.5M12 12h7.5M12 12L8.25 8.25M12 12l-3.75 3.75" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">HR Management System</h2>
+                <p class="mt-2 text-sm text-gray-600">Welcome back! Please sign in to continue.</p>
+            </div>
+            @Body
+        </div>
+        <div class="mt-6 text-center text-sm text-gray-600">
+            <p>&copy; @DateTime.Now.Year Nova HR Intelligence. All rights reserved.</p>
+        </div>
+    </div>
+</div>
+

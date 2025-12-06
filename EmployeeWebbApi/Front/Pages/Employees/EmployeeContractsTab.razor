@@ -1,0 +1,123 @@
+@using BlazorApp2.Models
+@using BlazorApp2.Services
+@using BlazorApp2.Authorization
+@inject IContractServices ContractServices
+@inject NavigationManager NavigationManager
+@inject ToastService ToastService
+@inject AuthorizationService AuthService
+
+@if (IsLoading)
+{
+    <SkeletonLoader Rows="3" Columns="4" />
+}
+else if (!Contracts.Any())
+{
+    @if (AuthService.HasPermission(Permissions.ManageContracts))
+    {
+        <EmptyState Title="No contracts found" 
+                   Message="This employee doesn't have any contracts yet."
+                   ActionText="Create Contract"
+                   OnAction="@NavigateToContractCreate" />
+    }
+    else
+    {
+        <EmptyState Title="No contracts found" 
+                   Message="This employee doesn't have any contracts yet." />
+    }
+}
+else
+{
+    <div class="space-y-4">
+        @foreach (var contract in Contracts)
+        {
+            <div class="rounded-2xl border border-slate-800/60 bg-slate-900/60 p-6">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3">
+                            <h4 class="text-lg font-semibold text-slate-100">Contract #@contract.ContractId</h4>
+                            <span class="chip">@contract.ContractType</span>
+                            @if (contract.IsActive)
+                            {
+                                <span class="badge bg-emerald-500/20 text-emerald-200">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-slate-500/20 text-slate-200">Inactive</span>
+                            }
+                        </div>
+                        <div class="mt-4 grid gap-2 md:grid-cols-3">
+                            <div>
+                                <p class="text-xs text-slate-500">Start Date</p>
+                                <p class="text-sm font-medium text-slate-200">@contract.StartDate.ToShortDateString()</p>
+                            </div>
+                            @if (contract.EndDate.HasValue)
+                            {
+                                <div>
+                                    <p class="text-xs text-slate-500">End Date</p>
+                                    <p class="text-sm font-medium text-slate-200">@contract.EndDate.Value.ToShortDateString()</p>
+                                </div>
+                            }
+                            <div>
+                                <p class="text-xs text-slate-500">Salary</p>
+                                <p class="text-sm font-medium text-slate-200">@contract.Salary.ToString("C")</p>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(contract.ContractDetails))
+                        {
+                            <p class="mt-4 text-sm text-slate-400">@contract.ContractDetails</p>
+                        }
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary" @onclick="@(() => NavigateToContract(contract.ContractId))" aria-label="View contract @contract.ContractId details">
+                        View Details
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public int EmployeeId { get; set; }
+
+    private List<BlazorApp2.Models.Contract> Contracts { get; set; } = new();
+    private bool IsLoading { get; set; } = true;
+    
+    private Task NavigateToContractCreate()
+    {
+        NavigationManager.NavigateTo($"/Contracts/Create?employeeId={EmployeeId}");
+        return Task.CompletedTask;
+    }
+
+    private void NavigateToContract(int contractId) =>
+        NavigationManager.NavigateTo($"/Contracts/Edit/{contractId}");
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadContracts();
+    }
+
+    private async Task LoadContracts()
+    {
+        IsLoading = true;
+        try
+        {
+            Contracts = await ContractServices.GetContracts();
+            Contracts = Contracts.Where(c => c.EmployeeId == EmployeeId).OrderByDescending(c => c.StartDate).ToList();
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = ex.Message;
+            if (string.IsNullOrWhiteSpace(errorMessage))
+            {
+                errorMessage = "An unexpected error occurred while loading contracts.";
+            }
+            ToastService.Show("Load Error", $"Failed to load contracts: {errorMessage}", ToastLevel.Error);
+            Contracts = new();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+}
+

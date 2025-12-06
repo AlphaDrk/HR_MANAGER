@@ -1,0 +1,255 @@
+@page "/Trainings"
+@using BlazorApp2.Authorization
+@using BlazorApp2.Shared
+@using System.Linq.Expressions
+@inject ITrainingServices trainingServices
+@inject IEmployeeServices employeeServices
+@inject NavigationManager navigationManager
+@inject ConfirmService ConfirmService
+@inject ToastService ToastService
+@inject UserState UserState
+@inject AuthorizationService AuthService
+
+<RequireAuth RequirePermission="@Permissions.ViewTrainings">
+<section class="space-y-8">
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-gray-200">
+        <div>
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M12 14l9-5-9-5-9 5 9 5z" />
+                        <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-[0.3em] text-gray-500">Learning & Development</p>
+                    <h1 class="text-3xl font-bold text-gray-900">Trainings</h1>
+                </div>
+            </div>
+            <p class="mt-2 max-w-xl text-sm text-gray-600">
+                Manage training sessions, workshops, and skill development programs for your team.
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <button class="btn btn-outline-primary" @onclick="Refresh" aria-label="Refresh trainings list" disabled="@IsLoading">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348H21l-2.977-3.477M8 7H3l2.977 3.477M21 12a9 9 0 1 1-9-9" />
+                </svg>
+                Refresh
+            </button>
+            <Authorized Permission="@Permissions.ManageTrainings">
+                <button class="btn btn-primary" @onclick="Create" aria-label="Create new training">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-6-6h12" />
+                    </svg>
+                    Create Training
+                </button>
+            </Authorized>
+        </div>
+    </header>
+
+    <DataTable TItem="BlazorApp2.Models.Training"
+               Items="@Trainings"
+               Columns="@Columns"
+               IsLoading="@IsLoading"
+               SearchPlaceholder="Search trainings by title, trainer, or description..."
+               EmptyTitle="No trainings scheduled"
+               EmptyMessage="Start by creating your first training session"
+               EmptyActionText="@(AuthService.HasPermission(Permissions.ManageTrainings) ? "Create Training" : null)"
+               EmptyAction="@GetEmptyAction"
+               SearchPredicate="@SearchPredicate"
+               OnSearchTermChanged="@OnSearchTermChanged">
+        <ActionTemplate>
+            <div class="flex gap-2">
+                <button class="btn btn-sm btn-info" @onclick="() => ShowParticipantsModal(context)" aria-label="View and manage participants for training @context.TrainingId" title="View and Manage Participants">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-2a6 6 0 0112 0v2zm0 0h6v-2a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    Participants
+                </button>
+                <Authorized Permission="@Permissions.ManageTrainings">
+                    <button class="btn btn-sm btn-danger" @onclick="() => Delete(context.TrainingId)" aria-label="Delete training @context.TrainingId">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75v6m4.5-6v6M3 6.75h18M5.25 6.75l.75 12A2.25 2.25 0 0 0 8.25 21h7.5a2.25 2.25 0 0 0 2.25-2.25l.75-12M9 6.75V4.5A1.5 1.5 0 0 1 10.5 3h3a1.5 1.5 0 0 1 1.5 1.5v2.25" />
+                        </svg>
+                        Delete
+                    </button>
+                </Authorized>
+            </div>
+        </ActionTemplate>
+    </DataTable>
+</section>
+
+<!-- Participants Modal with integrated add/remove functionality -->
+
+<!-- Participants Modal -->
+<TrainingParticipantsModal 
+    Training="@selectedTrainingForParticipants" 
+    IsVisible="@showParticipantsModal" 
+    OnClose="@CloseParticipantsModal" />
+
+
+
+@code{
+    List<BlazorApp2.Models.Training> Trainings = new();
+    List<BlazorApp2.Models.Employee> Employees = new();
+    bool IsLoading = true;
+    bool showParticipantsModal = false;
+    BlazorApp2.Models.Training? selectedTrainingForParticipants;
+    private List<DataTableColumn<BlazorApp2.Models.Training>> Columns = new();
+    private string _searchTerm = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        InitializeColumns();
+        await Load();
+    }
+
+    private void InitializeColumns()
+    {
+        Columns = new List<DataTableColumn<BlazorApp2.Models.Training>>
+        {
+            new DataTableColumn<BlazorApp2.Models.Training>
+            {
+                Header = builder => { builder.AddContent(0, "ID"); },
+                Template = training => @<span class="badge badge-primary">#@training.TrainingId</span>,
+                Sortable = true,
+                SortExpression = t => t.TrainingId
+            },
+            new DataTableColumn<BlazorApp2.Models.Training>
+            {
+                Header = builder => { builder.AddContent(0, "Title"); },
+                Template = training => @<span class="font-semibold">@training.Title</span>,
+                Sortable = true,
+                SortExpression = t => t.Title ?? ""
+            },
+            new DataTableColumn<BlazorApp2.Models.Training>
+            {
+                Header = builder => { builder.AddContent(0, "Description"); },
+                Template = training => @<span>@(string.IsNullOrWhiteSpace(training.Description) ? "—" : (training.Description.Length > 50 ? training.Description.Substring(0, 50) + "..." : training.Description))</span>,
+                Sortable = false
+            },
+            new DataTableColumn<BlazorApp2.Models.Training>
+            {
+                Header = builder => { builder.AddContent(0, "Trainer"); },
+                Template = training => @<span>@training.Trainer</span>,
+                Sortable = true,
+                SortExpression = t => t.Trainer ?? ""
+            },
+            new DataTableColumn<BlazorApp2.Models.Training>
+            {
+                Header = builder => { builder.AddContent(0, "Dates"); },
+                Template = training => @<div class="text-sm">
+                    <div>Start: @training.StartDate.ToShortDateString()</div>
+                    <div>End: @training.EndDate.ToShortDateString()</div>
+                </div>,
+                Sortable = true,
+                SortExpression = t => t.StartDate
+            },
+            new DataTableColumn<BlazorApp2.Models.Training>
+            {
+                Header = builder => { builder.AddContent(0, "Participants"); },
+                Template = training => @<span class="badge badge-success">@training.CurrentParticipants/@training.MaxParticipants</span>,
+                Sortable = true,
+                SortExpression = t => t.CurrentParticipants
+            },
+            new DataTableColumn<BlazorApp2.Models.Training>
+            {
+                Header = builder => { builder.AddContent(0, "Status"); },
+                Template = training => @<span class="badge badge-info">@training.Status</span>,
+                Sortable = true,
+                SortExpression = t => t.Status ?? ""
+            }
+        };
+    }
+
+    private bool SearchPredicate(BlazorApp2.Models.Training training)
+    {
+        if (string.IsNullOrWhiteSpace(_searchTerm))
+            return true;
+
+        var term = _searchTerm.ToLowerInvariant();
+        return (training.Title?.ToLowerInvariant().Contains(term) ?? false) ||
+               (training.Description?.ToLowerInvariant().Contains(term) ?? false) ||
+               (training.Trainer?.ToLowerInvariant().Contains(term) ?? false) ||
+               training.TrainingId.ToString().Contains(term);
+    }
+
+    private void OnSearchTermChanged(string searchTerm)
+    {
+        _searchTerm = searchTerm;
+    }
+
+    private async Task Load()
+    {
+        IsLoading = true;
+        try
+        {
+            Trainings = await trainingServices.GetTrainings();
+            Employees = await employeeServices.GetEmployees();
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = ex.Message;
+            if (string.IsNullOrWhiteSpace(errorMessage))
+            {
+                errorMessage = "An unexpected error occurred while loading trainings.";
+            }
+            ToastService.Show("Load Error", $"Failed to load data: {errorMessage}", ToastLevel.Error);
+            Trainings = new List<BlazorApp2.Models.Training>();
+            Employees = new List<BlazorApp2.Models.Employee>();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task Refresh()
+    {
+        await Load();
+        ToastService.Show("Refreshed", "Trainings list has been refreshed.", ToastLevel.Info);
+    }
+
+    void Create() => navigationManager.NavigateTo("/Trainings/Create");
+
+    EventCallback GetEmptyAction => AuthService.HasPermission(Permissions.ManageTrainings) 
+        ? EventCallback.Factory.Create(this, Create) 
+        : EventCallback.Empty;
+
+
+
+    async Task Delete(int id)
+    {
+        var ok = await ConfirmService.Confirm("Delete training", $"Delete training {id}? This action cannot be undone.");
+        if (!ok) return;
+        
+        try
+        {
+            await trainingServices.DeleteTraining(id);
+            ToastService.Show("Training deleted", $"Training #{id} has been removed.", ToastLevel.Success);
+            await Load();
+        }
+        catch (Exception ex)
+        {
+            ToastService.Show("Delete Error", $"Failed to delete training: {ex.Message}", ToastLevel.Error);
+        }
+    }
+
+    void ShowParticipantsModal(BlazorApp2.Models.Training training)
+    {
+        selectedTrainingForParticipants = training;
+        showParticipantsModal = true;
+    }
+
+    async Task CloseParticipantsModal()
+    {
+        showParticipantsModal = false;
+        selectedTrainingForParticipants = null;
+        await Task.Delay(100); // Allow animation to complete
+    }
+
+
+}
+</RequireAuth>

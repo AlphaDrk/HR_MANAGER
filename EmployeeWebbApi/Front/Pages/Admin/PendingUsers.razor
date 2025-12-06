@@ -1,0 +1,366 @@
+@page "/admin/pending-users"
+@using BlazorApp2.Services
+@using BlazorApp2.Authorization
+@using BlazorApp2.Shared
+@inject IUserManagementService UserService
+@inject ToastService ToastService
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+
+<RequireAuth RequireRole="@Roles.Admin">
+<div class="space-y-8 p-6">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-gray-200">
+        <div>
+            <p class="text-xs uppercase tracking-[0.3em] text-gray-500">Administration</p>
+            <h1 class="text-3xl font-bold text-gray-900">Pending User Approvals</h1>
+            <p class="mt-2 text-sm text-gray-600">Review and approve new user registrations</p>
+        </div>
+        <button class="btn btn-outline-primary" @onclick="LoadPendingUsers" disabled="@isLoading" aria-label="Refresh pending users list">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348H21l-2.977-3.477M8 7H3l2.977 3.477M21 12a9 9 0 1 1-9-9" />
+            </svg>
+            Refresh
+        </button>
+    </header>
+
+    @if (isLoading)
+    {
+        <div class="bg-white rounded-lg shadow p-8 flex justify-center">
+            <div class="inline-flex items-center gap-3">
+                <div class="h-6 w-6 animate-spin rounded-full border-3 border-gray-200 border-t-blue-600"></div>
+                <span class="text-gray-600 font-medium">Loading pending users...</span>
+            </div>
+        </div>
+    }
+    else if (pendingUsers == null || !pendingUsers.Any())
+    {
+        <div class="bg-white rounded-lg shadow p-12 text-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 mx-auto text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+            <p class="text-lg font-semibold text-gray-900 mb-2">No Pending Approvals</p>
+            <p class="text-sm text-gray-600">All users have been reviewed. New registrations will appear here.</p>
+        </div>
+    }
+    else
+    {
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <!-- Card Header -->
+            <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100">
+                <h2 class="text-lg font-bold text-gray-900">Pending Registrations (<span class="text-blue-600">@pendingUsers.Count</span>)</h2>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200">
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">Username</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">Email</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">Registered</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        @foreach (var user in pendingUsers)
+                        {
+                            <tr class="hover:bg-blue-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center font-semibold text-sm shadow-sm">
+                                            @(user.Username.Length > 0 ? user.Username.Substring(0, 1).ToUpper() : "U")
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-gray-900">@user.Username</p>
+                                            <p class="text-xs text-gray-500">ID: @user.Id</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <p class="text-sm text-gray-700">@user.Email</p>
+                                </td>
+                                <td class="px-6 py-4">
+                                    @if (user.CreatedAt.HasValue)
+                                    {
+                                        <div class="text-sm">
+                                            <p class="font-medium text-gray-900">@user.CreatedAt.Value.ToString("MMM dd, yyyy")</p>
+                                            <p class="text-xs text-gray-500">@user.CreatedAt.Value.ToString("hh:mm tt")</p>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="px-6 py-4">
+                                    @if (!user.IsActive)
+                                    {
+                                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                            </svg>
+                                            Email Not Activated
+                                        </span>
+                                    }
+                                    else if (!user.IsApproved)
+                                    {
+                                        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-cyan-100 text-cyan-800">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Awaiting Approval
+                                        </span>
+                                    }
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        @if (user.IsActive)
+                                        {
+                                            <button class="btn btn-sm btn-success" 
+                                                    @onclick="() => ShowApproveDialog(user)"
+                                                    disabled="@(processingUserId == user.Id)"
+                                                    aria-label="Approve user @user.Username">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                                Approve
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-sm btn-secondary" disabled aria-label="User @user.Username awaiting activation">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                </svg>
+                                                Awaiting Activation
+                                            </button>
+                                        }
+                                        <button class="btn btn-sm btn-danger" 
+                                                @onclick="() => ShowRejectDialog(user)"
+                                                disabled="@(processingUserId == user.Id)"
+                                                aria-label="Reject user @user.Username">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                            Reject
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@* Approve Confirmation Modal *@
+@if (showApproveModal && selectedUser != null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Approve User
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CloseModals" aria-label="Close modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to approve this user?</p>
+                    <div class="bg-light p-3 rounded">
+                        <strong>Username:</strong> @selectedUser.Username<br />
+                        <strong>Email:</strong> @selectedUser.Email
+                    </div>
+                    <p class="mt-3 text-muted small">The user will receive an email notification and will be able to log in.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseModals" disabled="@isProcessing" aria-label="Cancel approval">Cancel</button>
+                    <button type="button" class="btn btn-success" @onclick="ApproveUser" disabled="@isProcessing" aria-label="Approve user">
+                        @if (isProcessing)
+                        {
+                            <span class="spinner-border spinner-border-sm me-1"></span>
+                        }
+                        Approve User
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* Reject Modal *@
+@if (showRejectModal && selectedUser != null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-x-circle me-2"></i>
+                        Reject User
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CloseModals" aria-label="Close modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to reject this user registration?</p>
+                    <div class="bg-light p-3 rounded mb-3">
+                        <strong>Username:</strong> @selectedUser.Username<br />
+                        <strong>Email:</strong> @selectedUser.Email
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Rejection Reason (Optional)</label>
+                        <textarea class="form-control" rows="3" @bind="rejectionReason" 
+                                  placeholder="Enter a reason for rejection that will be sent to the user..."></textarea>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="deleteUserCheck" @bind="deleteUserAfterReject" />
+                        <label class="form-check-label" for="deleteUserCheck">
+                            Permanently delete user account
+                        </label>
+                        <small class="text-muted d-block">If unchecked, the account will be deactivated but not deleted.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseModals" disabled="@isProcessing" aria-label="Cancel rejection">Cancel</button>
+                    <button type="button" class="btn btn-danger" @onclick="RejectUser" disabled="@isProcessing" aria-label="Reject user">
+                        @if (isProcessing)
+                        {
+                            <span class="spinner-border spinner-border-sm me-1"></span>
+                        }
+                        Reject User
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<UserDTO> pendingUsers = new();
+    private bool isLoading = true;
+    private bool isProcessing = false;
+    private bool showApproveModal = false;
+    private bool showRejectModal = false;
+    private UserDTO? selectedUser = null;
+    private string? processingUserId = null;
+    private string rejectionReason = string.Empty;
+    private bool deleteUserAfterReject = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPendingUsers();
+    }
+
+    private async Task LoadPendingUsers()
+    {
+        isLoading = true;
+        try
+        {
+            var response = await UserService.GetPendingUsers();
+            pendingUsers = response?.PendingUsers ?? new List<UserDTO>();
+        }
+        catch (Exception ex)
+        {
+            ToastService.Show("Error", $"Failed to load pending users: {ex.Message}", ToastLevel.Error);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ShowApproveDialog(UserDTO user)
+    {
+        selectedUser = user;
+        showApproveModal = true;
+    }
+
+    private void ShowRejectDialog(UserDTO user)
+    {
+        selectedUser = user;
+        rejectionReason = string.Empty;
+        deleteUserAfterReject = false;
+        showRejectModal = true;
+    }
+
+    private void CloseModals()
+    {
+        showApproveModal = false;
+        showRejectModal = false;
+        selectedUser = null;
+        rejectionReason = string.Empty;
+        deleteUserAfterReject = false;
+    }
+
+    private async Task ApproveUser()
+    {
+        if (selectedUser == null) return;
+
+        isProcessing = true;
+        processingUserId = selectedUser.Id;
+        try
+        {
+            var (success, message) = await UserService.ApproveUser(selectedUser.Id);
+            
+            if (success)
+            {
+                ToastService.Show("User Approved", message ?? "User has been approved successfully", ToastLevel.Success);
+                await LoadPendingUsers();
+                CloseModals();
+            }
+            else
+            {
+                ToastService.Show("Approval Failed", message ?? "Failed to approve user", ToastLevel.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            ToastService.Show("Error", $"An error occurred: {ex.Message}", ToastLevel.Error);
+        }
+        finally
+        {
+            isProcessing = false;
+            processingUserId = null;
+        }
+    }
+
+    private async Task RejectUser()
+    {
+        if (selectedUser == null) return;
+
+        isProcessing = true;
+        processingUserId = selectedUser.Id;
+        try
+        {
+            var (success, message) = await UserService.RejectUser(
+                selectedUser.Id, 
+                string.IsNullOrWhiteSpace(rejectionReason) ? null : rejectionReason,
+                deleteUserAfterReject
+            );
+            
+            if (success)
+            {
+                ToastService.Show("User Rejected", message ?? "User has been rejected", ToastLevel.Success);
+                await LoadPendingUsers();
+                CloseModals();
+            }
+            else
+            {
+                ToastService.Show("Rejection Failed", message ?? "Failed to reject user", ToastLevel.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            ToastService.Show("Error", $"An error occurred: {ex.Message}", ToastLevel.Error);
+        }
+        finally
+        {
+            isProcessing = false;
+            processingUserId = null;
+        }
+    }
+}
+</RequireAuth>

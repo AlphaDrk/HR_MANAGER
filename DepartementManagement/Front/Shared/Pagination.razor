@@ -1,0 +1,135 @@
+<nav aria-label="Pagination" class="mt-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="text-sm text-slate-400">
+        Showing <span class="font-semibold text-slate-200">@((CurrentPage - 1) * PageSize + 1)</span>
+        to <span class="font-semibold text-slate-200">@Math.Min(CurrentPage * PageSize, TotalItems)</span>
+        of <span class="font-semibold text-slate-200">@TotalItems</span> results
+    </div>
+    
+    <div class="flex items-center gap-2">
+        <button class="btn btn-sm btn-outline-primary" 
+                @onclick="() => HandlePageChange(CurrentPage - 1)" 
+                disabled="@(CurrentPage == 1)"
+                aria-label="Go to previous page">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m15.75 19.5-7.5-7.5 7.5-7.5" />
+            </svg>
+            Previous
+        </button>
+        
+        <div class="flex gap-1">
+            @foreach (var pageNumber in GetPageNumbers())
+            {
+                @if (pageNumber == -1)
+                {
+                    <span class="px-3 py-2 text-slate-500">...</span>
+                }
+                else
+                {
+                    <button class="btn btn-sm @(pageNumber == CurrentPage ? "btn-primary" : "btn-outline-primary")" 
+                            @onclick="() => HandlePageChange(pageNumber)"
+                            aria-label="Go to page @pageNumber"
+                            aria-current="@(pageNumber == CurrentPage ? "page" : null)">
+                        @pageNumber
+                    </button>
+                }
+            }
+        </div>
+        
+        <button class="btn btn-sm btn-outline-primary" 
+                @onclick="() => HandlePageChange(CurrentPage + 1)" 
+                disabled="@(CurrentPage == TotalPages)"
+                aria-label="Go to next page">
+            Next
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+            </svg>
+        </button>
+    </div>
+    
+    @if (ShowPageSize)
+    {
+        <div class="flex items-center gap-2">
+            <label class="text-sm text-slate-400" for="page-size-select">Per page:</label>
+            <select id="page-size-select" class="form-select form-select-sm w-auto" 
+                    value="@PageSize" 
+                    @onchange="HandlePageSizeChange"
+                    aria-label="Items per page">
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+            </select>
+        </div>
+    }
+</nav>
+
+@code {
+    [Parameter] public int CurrentPage { get; set; } = 1;
+    [Parameter] public int TotalPages { get; set; } = 1;
+    [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public int TotalItems { get; set; } = 0;
+    [Parameter] public bool ShowPageSize { get; set; } = true;
+    [Parameter] public EventCallback<int> OnPageChanged { get; set; }
+    [Parameter] public EventCallback<int> OnPageSizeChanged { get; set; }
+
+    private void HandlePageChange(int page)
+    {
+        if (page >= 1 && page <= TotalPages)
+        {
+            CurrentPage = page;
+            OnPageChanged.InvokeAsync(page);
+        }
+    }
+
+    private void HandlePageSizeChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size) && size > 0)
+        {
+            PageSize = size;
+            CurrentPage = 1;
+            OnPageSizeChanged.InvokeAsync(size);
+        }
+    }
+
+    private List<int> GetPageNumbers()
+    {
+        var pages = new List<int>();
+        const int maxVisible = 5;
+
+        if (TotalPages <= maxVisible)
+        {
+            for (int i = 1; i <= TotalPages; i++)
+                pages.Add(i);
+        }
+        else
+        {
+            if (CurrentPage <= 3)
+            {
+                for (int i = 1; i <= 4; i++)
+                    pages.Add(i);
+                pages.Add(-1); // ellipsis
+                pages.Add(TotalPages);
+            }
+            else if (CurrentPage >= TotalPages - 2)
+            {
+                pages.Add(1);
+                pages.Add(-1); // ellipsis
+                for (int i = TotalPages - 3; i <= TotalPages; i++)
+                    pages.Add(i);
+            }
+            else
+            {
+                pages.Add(1);
+                pages.Add(-1); // ellipsis
+                pages.Add(CurrentPage - 1);
+                pages.Add(CurrentPage);
+                pages.Add(CurrentPage + 1);
+                pages.Add(-1); // ellipsis
+                pages.Add(TotalPages);
+            }
+        }
+
+        return pages;
+    }
+}
+

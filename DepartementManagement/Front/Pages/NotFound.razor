@@ -1,0 +1,99 @@
+@page "/not-found"
+@inject NavigationManager Navigation
+
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 px-4 py-12">
+    <div class="text-center max-w-2xl mx-auto">
+        <!-- Animated 404 Illustration -->
+        <div class="mb-8 relative">
+            <div class="text-[180px] font-extrabold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent leading-none animate-pulse">
+                404
+            </div>
+            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-gradient-to-r from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-spin-slow"></div>
+        </div>
+
+        <!-- Error Message -->
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+            Page Not Found
+        </h1>
+        <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+            Oops! The page you're looking for seems to have wandered off. 
+            It might have been moved, deleted, or never existed in the first place.
+        </p>
+
+        <!-- Search Suggestion Box -->
+        <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-gray-200 p-6 mb-8">
+            <div class="flex items-start space-x-3 text-left">
+                <svg class="w-6 h-6 text-blue-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <div>
+                    <h3 class="font-semibold text-gray-900 mb-1">What can you do?</h3>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li>• Check the URL for typos</li>
+                        <li>• Go back to the previous page</li>
+                        <li>• Visit the dashboard or homepage</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <button @onclick="GoBack" 
+                    class="inline-flex items-center px-6 py-3 rounded-xl text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 font-semibold shadow-lg shadow-blue-500/30 transition-all duration-200 hover:scale-105"
+                    aria-label="Go back to previous page">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Go Back
+            </button>
+            <a href="/dashboard" 
+               class="inline-flex items-center px-6 py-3 rounded-xl text-gray-700 bg-white hover:bg-gray-50 font-semibold shadow-md border border-gray-200 transition-all duration-200 hover:scale-105"
+               aria-label="Navigate to dashboard">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                Dashboard
+            </a>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="mt-12 pt-8 border-t border-gray-200">
+            <p class="text-sm text-gray-500 mb-4">Quick Links</p>
+            <div class="flex flex-wrap justify-center gap-4 text-sm">
+                <a href="/Employees" class="text-blue-600 hover:text-blue-700 font-medium transition-colors">Employees</a>
+                <span class="text-gray-300">•</span>
+                <a href="/Departements" class="text-blue-600 hover:text-blue-700 font-medium transition-colors">Departments</a>
+                <span class="text-gray-300">•</span>
+                <a href="/Projects" class="text-blue-600 hover:text-blue-700 font-medium transition-colors">Projects</a>
+                <span class="text-gray-300">•</span>
+                <a href="/Leaves" class="text-blue-600 hover:text-blue-700 font-medium transition-colors">Leaves</a>
+                <span class="text-gray-300">•</span>
+                <a href="/Settings" class="text-blue-600 hover:text-blue-700 font-medium transition-colors">Settings</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@keyframes spin-slow {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .animate-spin-slow {
+        animation: spin-slow 20s linear infinite;
+    }
+</style>
+
+@code {
+    private void GoBack()
+    {
+        // Navigate to dashboard as fallback
+        Navigation.NavigateTo("/dashboard");
+    }
+}

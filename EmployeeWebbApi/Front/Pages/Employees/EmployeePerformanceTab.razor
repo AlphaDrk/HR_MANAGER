@@ -1,0 +1,116 @@
+@using BlazorApp2.Models
+@using BlazorApp2.Services
+@using BlazorApp2.Authorization
+@inject IPerformanceServices PerformanceServices
+@inject NavigationManager NavigationManager
+@inject ToastService ToastService
+@inject AuthorizationService AuthService
+
+@if (IsLoading)
+{
+    <SkeletonLoader Rows="3" Columns="4" />
+}
+else if (!Evaluations.Any())
+{
+    @if (AuthService.HasPermission(Permissions.ManageEvaluations))
+    {
+        <EmptyState Title="No performance evaluations" 
+                   Message="This employee hasn't been evaluated yet."
+                   ActionText="Create Evaluation"
+                   OnAction="@NavigateToEvaluationCreate" />
+    }
+    else
+    {
+        <EmptyState Title="No performance evaluations" 
+                   Message="This employee hasn't been evaluated yet." />
+    }
+}
+else
+{
+    <div class="space-y-4">
+        @foreach (var eval in Evaluations.OrderByDescending(e => e.EvaluationDate))
+        {
+            <div class="rounded-2xl border border-slate-800/60 bg-slate-900/60 p-6">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3">
+                            <h4 class="text-lg font-semibold text-slate-100">Evaluation #@eval.EvaluationId</h4>
+                            <span class="badge">@eval.EvaluationPeriod</span>
+                            <span class="@GetStatusBadgeClass(eval.Status)">@eval.Status</span>
+                        </div>
+                        <div class="mt-4 grid gap-2 md:grid-cols-3">
+                            <div>
+                                <p class="text-xs text-slate-500">Evaluation Date</p>
+                                <p class="text-sm font-medium text-slate-200">@eval.EvaluationDate.ToShortDateString()</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Performance Rating</p>
+                                <p class="text-sm font-medium text-slate-200">@eval.PerformanceRating / 5</p>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(eval.EvaluatorComments))
+                        {
+                            <p class="mt-4 text-sm text-slate-400">@eval.EvaluatorComments</p>
+                        }
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary" @onclick="@(() => NavigateToEvaluationEdit(eval.EvaluationId))">
+                        View Details
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public int EmployeeId { get; set; }
+
+    private List<BlazorApp2.Models.PerformanceEvaluation> Evaluations { get; set; } = new();
+    private bool IsLoading { get; set; } = true;
+    private Task NavigateToEvaluationCreate()
+    {
+        NavigationManager.NavigateTo($"/Evaluations/Create?employeeId={EmployeeId}");
+        return Task.CompletedTask;
+    }
+
+    private void NavigateToEvaluationEdit(int evaluationId) =>
+        NavigationManager.NavigateTo($"/Evaluations/Edit/{evaluationId}");
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEvaluations();
+    }
+
+    private async Task LoadEvaluations()
+    {
+        IsLoading = true;
+        try
+        {
+            Evaluations = await PerformanceServices.GetEvaluations();
+            Evaluations = Evaluations.Where(e => e.EmployeeId == EmployeeId).ToList();
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = ex.Message;
+            if (string.IsNullOrWhiteSpace(errorMessage))
+            {
+                errorMessage = "An unexpected error occurred while loading performance evaluations.";
+            }
+            ToastService.Show("Load Error", $"Failed to load evaluations: {errorMessage}", ToastLevel.Error);
+            Evaluations = new();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private string GetStatusBadgeClass(string? status) => status?.ToLowerInvariant() switch
+    {
+        "completed" => "badge bg-emerald-500/20 text-emerald-200",
+        "acknowledged" => "badge bg-blue-500/20 text-blue-200",
+        "draft" => "badge bg-amber-500/20 text-amber-200",
+        _ => "badge"
+    };
+}
+

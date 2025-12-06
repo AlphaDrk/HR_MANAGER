@@ -1,0 +1,75 @@
+@typeparam TItem
+
+<div class="card">
+    <div class="card-body">
+        <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2">
+                <input class="input" placeholder="Filter..." @bind="FilterText" @bind:event="oninput" />
+            </div>
+            @if (HeaderActions is not null)
+            {
+                @HeaderActions
+            }
+        </div>
+
+        <div class="overflow-auto">
+            <table class="table">
+                <thead>
+                    @Header
+                </thead>
+                <tbody>
+                    @if (PagedItems.Any())
+                    {
+                        @foreach (var item in PagedItems)
+                        {
+                            @Row(item)
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="100%" class="text-center text-gray-500 py-8">No data</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="flex items-center justify-between mt-4">
+            <div class="text-sm text-gray-500">@((StartIndex+1)) - @EndIndex of @FilteredItems.Count()</div>
+            <div class="flex items-center gap-2">
+                <button class="btn btn-outline" disabled="@(_page==1)" @onclick="Prev">Prev</button>
+                <span class="text-sm text-gray-600">Page @_page / @TotalPages</span>
+                <button class="btn btn-outline" disabled="@(_page==TotalPages)" @onclick="Next">Next</button>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+@code {
+    [Parameter] public IEnumerable<TItem> Items { get; set; } = Enumerable.Empty<TItem>();
+    [Parameter] public Func<TItem, bool>? Filter { get; set; }
+    [Parameter] public RenderFragment? HeaderActions { get; set; }
+    [Parameter] public RenderFragment? Header { get; set; }
+    [Parameter] public RenderFragment<TItem> Row { get; set; } = default!;
+    [Parameter] public int PageSize { get; set; } = 9;
+
+    private int _page = 1;
+    private string FilterText { get; set; } = string.Empty;
+
+    private IEnumerable<TItem> FilteredItems
+        => Items.Where(i => Filter == null || Filter(i));
+
+    private IEnumerable<TItem> PagedItems
+        => FilteredItems.Skip((
+                Math.Clamp(_page, 1, TotalPages) - 1) * PageSize)
+            .Take(PageSize);
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredItems.Count() / (double)PageSize));
+    private int StartIndex => (_page - 1) * PageSize;
+    private int EndIndex => Math.Min(StartIndex + PagedItems.Count(), FilteredItems.Count());
+
+    private void Prev() { if (_page > 1) _page--; }
+    private void Next() { if (_page < TotalPages) _page++; }
+}

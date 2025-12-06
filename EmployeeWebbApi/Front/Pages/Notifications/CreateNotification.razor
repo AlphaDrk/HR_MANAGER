@@ -1,0 +1,250 @@
+@page "/Notifications/Create"
+@using BlazorApp2.Services
+@using BlazorApp2.Models
+@using BlazorApp2.Authorization
+@using BlazorApp2.Shared
+@inject INotificationServices NotificationService
+@inject IEmployeeServices EmployeeService
+@inject NavigationManager NavigationManager
+@inject ToastService ToastService
+
+<RequireAuth RequirePermission="@Permissions.ManageNotifications">
+    @if (_isLoading)
+    {
+        <div class="flex min-h-screen items-center justify-center">
+            <div class="text-center">
+                <div class="mb-4 inline-block h-12 w-12 animate-spin rounded-full border-4 border-gray-300 border-t-blue-600"></div>
+                <p class="text-gray-600">Loading...</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <section class="max-w-4xl mx-auto py-8">
+            <!-- Header -->
+            <div class="mb-8">
+                <div class="flex items-center gap-3 mb-2">
+                    <button class="w-10 h-10 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors" @onclick="GoBack" aria-label="Go back to notifications list">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white shadow-xl">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">Create Notification</h1>
+                        <p class="text-sm text-gray-600">Send notification to employees</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <EditForm Model="@_notification" OnValidSubmit="HandleSubmit">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="mb-4 text-sm text-red-600" />
+
+                        <!-- Notification Details Section -->
+                        <div class="mb-8">
+                            <div class="flex items-center gap-2 mb-4 pb-3 border-b-2 border-purple-500">
+                                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-lg font-bold text-gray-900">Notification Details</h3>
+                            </div>
+
+                            <div class="grid gap-6">
+                                <div class="form-group">
+                                    <label class="form-label required" for="title">Title</label>
+                                    <InputText id="title" class="form-control" @bind-Value="_notification.Title" placeholder="Notification title..." />
+                                    <ValidationMessage For="@(() => _notification.Title)" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required" for="message">Message</label>
+                                    <InputTextArea id="message" class="form-control" rows="5" @bind-Value="_notification.Message" placeholder="Enter notification message..."></InputTextArea>
+                                    <ValidationMessage For="@(() => _notification.Message)" />
+                                </div>
+
+                                <div class="grid gap-6 md:grid-cols-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="recipient">Recipient</label>
+                                        <InputSelect id="recipient" class="form-control" @bind-Value="_notification.EmployeeId">
+                                            <option value="">-- All Employees --</option>
+                                            @foreach (var emp in _employees)
+                                            {
+                                                <option value="@emp.EmployeeId">@emp.FirstName @emp.LastName</option>
+                                            }
+                                        </InputSelect>
+                                        <small class="text-muted">Leave blank to send to all employees</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="type">Type</label>
+                                        <InputSelect id="type" class="form-control" @bind-Value="_notification.Type">
+                                            <option value="Info">Info</option>
+                                            <option value="Warning">Warning</option>
+                                            <option value="Success">Success</option>
+                                            <option value="Error">Error</option>
+                                            <option value="Announcement">Announcement</option>
+                                        </InputSelect>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Settings Section -->
+                        <div class="mb-8">
+                            <div class="flex items-center gap-2 mb-4 pb-3 border-b-2 border-emerald-500">
+                                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-lg font-bold text-gray-900">Additional Settings</h3>
+                            </div>
+
+                            <div class="grid gap-6 md:grid-cols-2">
+                                <div class="form-group">
+                                    <label class="form-label" for="priority">Priority</label>
+                                    <InputSelect id="priority" class="form-control" @bind-Value="_notification.Priority">
+                                        <option value="Low">Low</option>
+                                        <option value="Normal">Normal</option>
+                                        <option value="High">High</option>
+                                        <option value="Urgent">Urgent</option>
+                                    </InputSelect>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="category">Category</label>
+                                    <InputText id="category" class="form-control" @bind-Value="_notification.Category" placeholder="e.g., HR, IT, General" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="deliveryMethod">Delivery Method</label>
+                                    <InputSelect id="deliveryMethod" class="form-control" @bind-Value="_notification.DeliveryMethod">
+                                        <option value="InApp">In-App Only</option>
+                                        <option value="Email">Email</option>
+                                        <option value="SMS">SMS</option>
+                                        <option value="All">All Methods</option>
+                                    </InputSelect>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="expiresAt">Expires At</label>
+                                    <InputDate id="expiresAt" class="form-control" @bind-Value="_notification.ExpiresAt" />
+                                    <small class="text-muted">Optional: notification will be hidden after this date</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="actionUrl">Action URL</label>
+                                    <InputText id="actionUrl" class="form-control" @bind-Value="_notification.ActionUrl" placeholder="/page/path" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="actionText">Action Button Text</label>
+                                    <InputText id="actionText" class="form-control" @bind-Value="_notification.ActionText" placeholder="e.g., View Details" />
+                                </div>
+
+                                <div class="form-group md:col-span-2">
+                                    <label class="form-label" for="sentBy">Sent By</label>
+                                    <InputText id="sentBy" class="form-control" @bind-Value="_notification.SentBy" placeholder="Your name or department" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap gap-3 justify-end pt-6 border-t">
+                            <button type="button" class="btn btn-outline-secondary" @onclick="GoBack" disabled="@_isSubmitting" aria-label="Cancel and return to notifications list">
+                                @if (!_isSubmitting)
+                                {
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                }
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary" disabled="@_isSubmitting" aria-label="Send notification">
+                                @if (_isSubmitting)
+                                {
+                                    <div class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
+                                    <span>Sending...</span>
+                                }
+                                else
+                                {
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 me-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                    </svg>
+                                    <span>Send Notification</span>
+                                }
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </section>
+    }
+</RequireAuth>
+
+@code {
+    private Notification _notification = new() { Date = DateTime.Now, Priority = "Normal", Type = "Info", DeliveryMethod = "InApp" };
+    private List<Employee> _employees = new();
+    private bool _isSubmitting = false;
+    private bool _isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _isLoading = true;
+            _employees = await EmployeeService.GetEmployees();
+        }
+        catch (Exception ex)
+        {
+            ToastService.Show("Error", $"Failed to load employees: {ex.Message}", ToastLevel.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (_isSubmitting)
+        {
+            return;
+        }
+
+        _isSubmitting = true;
+        try
+        {
+            await NotificationService.CreateNotification(_notification);
+            ToastService.Show("Success", "Notification sent successfully!", ToastLevel.Success);
+            await Task.Delay(500);
+            NavigationManager.NavigateTo("/Notifications");
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = ex.Message;
+            if (string.IsNullOrWhiteSpace(errorMessage))
+            {
+                errorMessage = "An unexpected error occurred while sending the notification.";
+            }
+            ToastService.Show("Error", $"Failed to send notification: {errorMessage}", ToastLevel.Error);
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+
+    private void GoBack() => NavigationManager.NavigateTo("/Notifications");
+}

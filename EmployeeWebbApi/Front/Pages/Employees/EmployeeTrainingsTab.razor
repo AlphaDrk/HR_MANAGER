@@ -1,0 +1,87 @@
+@using BlazorApp2.Models
+@using BlazorApp2.Services
+@inject ITrainingServices TrainingServices
+@inject NavigationManager NavigationManager
+@inject ToastService ToastService
+
+@if (IsLoading)
+{
+    <SkeletonLoader Rows="3" Columns="3" />
+}
+else if (!Trainings.Any())
+{
+    <EmptyState Title="No training history" 
+               Message="This employee hasn't participated in any trainings yet." />
+}
+else
+{
+    <div class="space-y-4">
+        @foreach (var training in Trainings)
+        {
+            <div class="rounded-2xl border border-slate-800/60 bg-slate-900/60 p-6">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <h4 class="text-lg font-semibold text-slate-100">@training.Title</h4>
+                        <p class="mt-2 text-sm text-slate-400">@(string.IsNullOrWhiteSpace(training.Description) ? "No description" : (training.Description.Length > 100 ? training.Description.Substring(0, 100) + "..." : training.Description))</p>
+                        <div class="mt-4 grid gap-2 md:grid-cols-3">
+                            <div>
+                                <p class="text-xs text-slate-500">Start Date</p>
+                                <p class="text-sm font-medium text-slate-200">@training.StartDate.ToShortDateString()</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">End Date</p>
+                                <p class="text-sm font-medium text-slate-200">@training.EndDate.ToShortDateString()</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Trainer</p>
+                                <p class="text-sm font-medium text-slate-200">@training.Trainer</p>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(training.Location))
+                        {
+                            <p class="mt-2 text-sm text-slate-400">Location: @training.Location</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public int EmployeeId { get; set; }
+
+    private List<BlazorApp2.Models.Training> Trainings { get; set; } = new();
+    private bool IsLoading { get; set; } = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTrainings();
+    }
+
+    private async Task LoadTrainings()
+    {
+        IsLoading = true;
+        try
+        {
+            // Note: This would need a backend endpoint to get trainings by employee
+            // For now, we'll show all trainings
+            Trainings = await TrainingServices.GetTrainings();
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = ex.Message;
+            if (string.IsNullOrWhiteSpace(errorMessage))
+            {
+                errorMessage = "An unexpected error occurred while loading trainings.";
+            }
+            ToastService.Show("Load Error", $"Failed to load trainings: {errorMessage}", ToastLevel.Error);
+            Trainings = new();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+}
+

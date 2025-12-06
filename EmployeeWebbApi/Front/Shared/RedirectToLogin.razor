@@ -1,0 +1,12 @@
+@inject NavigationManager Navigation
+
+<span class="sr-only">Redirecting to login…</span>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Navigation.NavigateTo("/login");
+    }
+}
+
+

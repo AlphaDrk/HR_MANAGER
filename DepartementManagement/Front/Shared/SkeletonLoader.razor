@@ -1,0 +1,19 @@
+<div class="space-y-3">
+    @for (int i = 0; i < Rows; i++)
+    {
+        <div class="flex gap-4">
+            @for (int j = 0; j < Columns; j++)
+            {
+                <div class="flex-1">
+                    <div class="h-4 animate-pulse rounded bg-slate-800/60"></div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int Rows { get; set; } = 5;
+    [Parameter] public int Columns { get; set; } = 4;
+}
+

@@ -1,0 +1,204 @@
+@using Microsoft.AspNetCore.Components.Forms
+@inject IJSRuntime JSRuntime
+
+<div class="image-upload-container" role="region" aria-label="Image uploader">
+    <div class="image-upload-wrapper @(_isDragging ? "dragging" : "") @(HasError ? "error" : "")">
+        @if (!string.IsNullOrEmpty(PreviewUrl))
+        {
+            <div class="image-preview">
+                <img src="@PreviewUrl" alt="Preview" class="preview-image" />
+                <div class="preview-overlay">
+                    <button type="button" class="btn-remove" @onclick="RemoveImage" @onclick:stopPropagation="true" aria-label="Remove image">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Remove
+                    </button>
+                    <button type="button" class="btn-change" @onclick="TriggerFileInput" @onclick:stopPropagation="true" aria-label="Change image">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        Change
+                    </button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="upload-placeholder" @onclick="TriggerFileInput" @onkeydown="HandlePlaceholderKeyDown" role="button" tabindex="0" aria-label="Upload image">
+                <div class="upload-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <p class="upload-text">
+                    <span class="upload-text-primary">Click to upload</span>
+                    <span class="upload-text-secondary">or drag and drop</span>
+                </p>
+                <p class="upload-hint">PNG, JPG, JPEG up to @MaxFileSizeMB MB</p>
+            </div>
+        }
+
+        <InputFile @key="_inputVersion"
+               id="@_fileInputId"
+               @ref="fileInput" 
+               style="position: absolute; width: 0.1px; height: 0.1px; opacity: 0; overflow: hidden; z-index: -1;"
+               accept="@AcceptedFileTypes"
+               OnChange="HandleFileSelected"
+               @ondragenter="HandleDragEnter"
+               @ondragleave="HandleDragLeave"
+               @ondrop="HandleDrop" />
+    </div>
+
+    @if (HasError)
+    {
+        <div class="error-message">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            @ErrorMessage
+        </div>
+    }
+
+    @if (_isUploading)
+    {
+        <div class="upload-progress">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: @(_uploadProgress)%"></div>
+            </div>
+            <span class="progress-text">Uploading... @_uploadProgress%</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? PreviewUrl { get; set; }
+    [Parameter] public EventCallback<string> OnImageChanged { get; set; }
+    [Parameter] public EventCallback<IBrowserFile> OnFileSelected { get; set; }
+    [Parameter] public long MaxFileSize { get; set; } = 2 * 1024 * 1024; // 2MB default
+    [Parameter] public string AcceptedFileTypes { get; set; } = "image/png,image/jpeg,image/jpg";
+    [Parameter] public bool HasError { get; set; }
+    [Parameter] public string ErrorMessage { get; set; } = "";
+
+    private InputFile? fileInput;
+    private bool _isDragging;
+    private bool _isUploading;
+    private int _uploadProgress;
+    private int _inputVersion;
+    private string _fileInputId = $"file-input-{Guid.NewGuid()}";
+
+    private double MaxFileSizeMB => MaxFileSize / (1024.0 * 1024.0);
+
+    private async Task TriggerFileInput()
+    {
+        await JSRuntime.InvokeVoidAsync("eval", $"document.getElementById('{_fileInputId}')?.click()");
+    }
+
+    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        _isDragging = false;
+        var file = e.File;
+
+        if (file == null)
+            return;
+
+        // Validate file type
+        var allowedTypes = AcceptedFileTypes.Split(',').Select(t => t.Trim()).ToList();
+        if (!allowedTypes.Contains(file.ContentType))
+        {
+            await InvokeErrorCallback($"File type not allowed. Use {string.Join(", ", allowedTypes)}");
+            return;
+        }
+
+        // Validate file size
+        if (file.Size > MaxFileSize)
+        {
+            await InvokeErrorCallback($"File too large. Maximum size: {MaxFileSizeMB:F1} MB");
+            return;
+        }
+
+        try
+        {
+            // Create preview
+            var imageFile = await file.RequestImageFileAsync("image/jpeg", 800, 800);
+            using var stream = imageFile.OpenReadStream(MaxFileSize);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            var base64 = Convert.ToBase64String(ms.ToArray());
+            PreviewUrl = $"data:{file.ContentType};base64,{base64}";
+
+            // Simulate upload progress
+            _isUploading = true;
+            for (int i = 0; i <= 100; i += 10)
+            {
+                _uploadProgress = i;
+                StateHasChanged();
+                await Task.Delay(50);
+            }
+            _isUploading = false;
+
+            await OnImageChanged.InvokeAsync(PreviewUrl);
+            await OnFileSelected.InvokeAsync(file);
+            
+            HasError = false;
+            ErrorMessage = "";
+        }
+        catch (Exception ex)
+        {
+            await InvokeErrorCallback($"Error loading image: {ex.Message}");
+            _isUploading = false;
+        }
+
+        StateHasChanged();
+    }
+
+    private void HandleDragEnter()
+    {
+        _isDragging = true;
+    }
+
+    private void HandleDragLeave()
+    {
+        _isDragging = false;
+    }
+
+    private void HandleDrop()
+    {
+        _isDragging = false;
+    }
+
+    private async Task RemoveImage()
+    {
+        PreviewUrl = null;
+        // bump key to reset the native input value so selecting the same file again works
+        _inputVersion++;
+        await OnImageChanged.InvokeAsync(null);
+        // Notify consumer that file selection is cleared (skip invoking with null file if not expected)
+        if (OnFileSelected.HasDelegate)
+        {
+            await OnFileSelected.InvokeAsync(default!);
+        }
+        HasError = false;
+        ErrorMessage = "";
+        StateHasChanged();
+    }
+
+    private async Task InvokeErrorCallback(string message)
+    {
+        HasError = true;
+        ErrorMessage = message;
+        StateHasChanged();
+        await Task.Delay(5000);
+        HasError = false;
+        ErrorMessage = "";
+        StateHasChanged();
+    }
+
+    private async Task HandlePlaceholderKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" || e.Key == " ")
+        {
+            await TriggerFileInput();
+        }
+    }
+}

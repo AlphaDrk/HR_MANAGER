@@ -1,0 +1,249 @@
+@inject NavigationManager NavigationManager
+@inject UserState UserState
+@inject AuthorizationService AuthService
+
+<aside class="sidebar @(_isCollapsed ? "collapsed" : "")" @onclick:stopPropagation>
+    <!-- Header -->
+    <div class="sidebar-header">
+        <div class="logo">
+            @if (!_isCollapsed)
+            {
+                <svg xmlns="http://www.w3.org/2000/svg" class="logo-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <span class="logo-text">
+                    <span class="logo-primary">HR</span>
+                    <span class="logo-secondary">Manager</span>
+                </span>
+            }
+            else
+            {
+                <svg xmlns="http://www.w3.org/2000/svg" class="logo-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+            }
+        </div>
+        <button class="toggle-btn" @onclick="ToggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar">
+            @if (_isCollapsed)
+            {
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            }
+            else
+            {
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+            }
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+        <ul class="nav-list">
+            <!-- Dashboard - Everyone authenticated -->
+            <NavItem Icon="dashboard" Text="Dashboard" Href="/" IsCollapsed="_isCollapsed" />
+            
+            <!-- ==================== ADMINISTRATION SECTION ==================== -->
+            @if (AuthService.HasAnyPermission(Permissions.ViewUsers, Permissions.ManageRoles))
+            {
+                <li class="nav-divider">
+                    @if (!_isCollapsed)
+                    {
+                        <span class="nav-section-title">ADMINISTRATION</span>
+                    }
+                </li>
+
+                @if (AuthService.HasPermission(Permissions.ViewUsers))
+                {
+                    <NavItem Icon="admin" Text="Users" Href="/admin/users" IsCollapsed="_isCollapsed" />
+                }
+
+                @if (AuthService.HasPermission(Permissions.ManageRoles))
+                {
+                    <NavItem Icon="settings" Text="Roles" Href="/admin/roles" IsCollapsed="_isCollapsed" />
+                    <NavItem Icon="users" Text="Pending Users" Href="/admin/pending-users" IsCollapsed="_isCollapsed" />
+                }
+            }
+            
+            <!-- ==================== PERSONNEL MANAGEMENT SECTION ==================== -->
+            @if (AuthService.HasAnyPermission(Permissions.ViewAllEmployees, Permissions.ViewDepartments, Permissions.ManageDepartments, Permissions.ViewPositions, Permissions.ManagePositions))
+            {
+                <li class="nav-divider">
+                    @if (!_isCollapsed)
+                    {
+                        <span class="nav-section-title">PERSONNEL MANAGEMENT</span>
+                    }
+                </li>
+
+                @if (AuthService.HasPermission(Permissions.ViewAllEmployees))
+                {
+                    <NavItem Icon="employees" Text="Employees" Href="/Employees" IsCollapsed="_isCollapsed" />
+                }
+
+                @if (AuthService.HasAnyPermission(Permissions.ViewDepartments, Permissions.ManageDepartments))
+                {
+                    <NavItem Icon="departments" Text="Departments" Href="/Departements" IsCollapsed="_isCollapsed" />
+                }
+
+                @if (AuthService.HasAnyPermission(Permissions.ViewPositions, Permissions.ManagePositions))
+                {
+                    <NavItem Icon="positions" Text="Positions" Href="/Positions" IsCollapsed="_isCollapsed" />
+                }
+            }
+            
+            <!-- ==================== HR RESOURCES SECTION ==================== -->
+            @if (AuthService.HasAnyPermission(Permissions.ViewAllLeaves, Permissions.ViewOwnLeaves, Permissions.ViewAllContracts, Permissions.ViewOwnContract, Permissions.ViewAllPayrolls, Permissions.ViewOwnPayroll))
+            {
+                <li class="nav-divider">
+                    @if (!_isCollapsed)
+                    {
+                        <span class="nav-section-title">HUMAN RESOURCES</span>
+                    }
+                </li>
+
+                @if (AuthService.HasAnyPermission(Permissions.ViewAllLeaves, Permissions.ViewOwnLeaves))
+                {
+                    <NavItem Icon="leaves" Text="Leaves" Href="/Leaves" IsCollapsed="_isCollapsed" />
+                }
+
+                @if (AuthService.HasAnyPermission(Permissions.ViewAllContracts, Permissions.ViewOwnContract))
+                {
+                    <NavItem Icon="contracts" Text="Contracts" Href="/Contracts" IsCollapsed="_isCollapsed" />
+                }
+
+                @if (AuthService.HasAnyPermission(Permissions.ViewAllPayrolls, Permissions.ViewOwnPayroll))
+                {
+                    <NavItem Icon="payrolls" Text="Payrolls" Href="/Payrolls" IsCollapsed="_isCollapsed" />
+                }
+            }
+            
+            <!-- ==================== DEVELOPMENT SECTION ==================== -->
+            @if (AuthService.HasAnyPermission(Permissions.ViewAllEvaluations, Permissions.ViewOwnEvaluations, Permissions.ViewTrainings, Permissions.ViewProjects))
+            {
+                <li class="nav-divider">
+                    @if (!_isCollapsed)
+                    {
+                        <span class="nav-section-title">DEVELOPMENT</span>
+                    }
+                </li>
+
+                @if (AuthService.HasAnyPermission(Permissions.ViewAllEvaluations, Permissions.ViewOwnEvaluations))
+                {
+                    <NavItem Icon="evaluations" Text="Evaluations" Href="/Evaluations" IsCollapsed="_isCollapsed" />
+                }
+
+                @if (AuthService.HasPermission(Permissions.ViewTrainings))
+                {
+                    <NavItem Icon="trainings" Text="Trainings" Href="/Trainings" IsCollapsed="_isCollapsed" />
+                }
+
+                @if (AuthService.HasPermission(Permissions.ViewProjects))
+                {
+                    <NavItem Icon="projects" Text="Projects" Href="/Projects" IsCollapsed="_isCollapsed" />
+                }
+            }
+            
+            <!-- ==================== DOCUMENTS & ALERTS SECTION ==================== -->
+            @if (AuthService.HasAnyPermission(Permissions.ViewAllDocuments, Permissions.ViewOwnDocuments, Permissions.ViewNotifications))
+            {
+                <li class="nav-divider">
+                    @if (!_isCollapsed)
+                    {
+                        <span class="nav-section-title">DOCUMENTS & ALERTS</span>
+                    }
+                </li>
+
+                @if (AuthService.HasAnyPermission(Permissions.ViewAllDocuments, Permissions.ViewOwnDocuments))
+                {
+                    <NavItem Icon="documents" Text="Documents" Href="/Documents" IsCollapsed="_isCollapsed" />
+                }
+
+                @if (AuthService.HasPermission(Permissions.ViewNotifications))
+                {
+                    <NavItem Icon="notifications" Text="Notifications" Href="/Notifications" IsCollapsed="_isCollapsed" />
+                }
+            }
+        </ul>
+    </nav>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+        @if (AuthService.HasPermission(Permissions.ViewOwnEmployee))
+        {
+            <NavItem Icon="profile" Text="My Profile" Href="/profile" IsCollapsed="_isCollapsed" />
+        }
+        <NavItem Icon="settings" Text="Settings" Href="/Settings" IsCollapsed="_isCollapsed" />
+        
+        @if (!_isCollapsed)
+        {
+            <div class="user-info">
+                <div class="user-avatar">
+                    <span>@GetUserInitials()</span>
+                </div>
+                <div class="user-details">
+                    <span class="user-name">@(UserState.Username ?? "User")</span>
+                    <span class="user-role">@GetRoleIcon() @GetPrimaryRole()</span>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="user-avatar-compact" title="@GetPrimaryRole()">
+                <span>@GetRoleIcon()</span>
+            </div>
+        }
+    </div>
+</aside>
+
+@code {
+    private bool _isCollapsed = false;
+
+    private void ToggleSidebar()
+    {
+        _isCollapsed = !_isCollapsed;
+    }
+
+    private string GetUserInitials()
+    {
+        var username = UserState.Username ?? "U";
+        if (username.Length >= 2)
+        {
+            return username.Substring(0, 2).ToUpper();
+        }
+        return username.ToUpper();
+    }
+
+    private string GetPrimaryRole()
+    {
+        if (UserState.Roles.Count == 0)
+            return "User";
+
+        // Priority: Admin > Manager > User > Employee
+        if (UserState.HasRole(Roles.Admin))
+            return "Administrator";
+        if (UserState.HasRole(Roles.Manager))
+            return "Manager";
+        if (UserState.HasRole(Roles.User))
+            return "User";
+        if (UserState.HasRole(Roles.Employee))
+            return "Employee";
+
+        return UserState.Roles.FirstOrDefault() ?? "User";
+    }
+
+    private string GetRoleIcon()
+    {
+        if (UserState.HasRole(Roles.Admin))
+            return "👑";
+        if (UserState.HasRole(Roles.Manager))
+            return "👨‍💼";
+        if (UserState.HasRole(Roles.User))
+            return "👤";
+        if (UserState.HasRole(Roles.Employee))
+            return "🧑";
+        
+        return "👥";
+    }
+}
