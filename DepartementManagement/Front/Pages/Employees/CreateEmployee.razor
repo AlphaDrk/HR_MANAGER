@@ -356,7 +356,8 @@
     private void HandlePhotoChanged(string? photoBase64)
     {
         _photoBase64 = photoBase64;
-        Model.PhotoUrl = photoBase64;
+        // Don't set PhotoUrl to avoid sending large base64 strings
+        // Model.PhotoUrl = photoBase64;
     }
 
     private async Task HandleSubmit()
@@ -369,6 +370,9 @@
         _isSubmitting = true;
         try
         {
+            // Remove PhotoUrl to prevent sending large base64 data (temporarily disabled)
+            Model.PhotoUrl = null;
+            
             var created = await employeeServices.CreateEmployee(Model);
             if (created is not null)
             {

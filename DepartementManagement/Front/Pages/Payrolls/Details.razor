@@ -29,7 +29,7 @@
                 </svg>
                 <h3 class="mt-4 text-xl font-semibold text-gray-900">Payroll not found</h3>
                 <p class="mt-2 text-gray-600">The payroll record you're looking for doesn't exist or has been deleted.</p>
-                <button @onclick="@(() => Navigation.NavigateTo(\"/payrolls/list\"))" class="mt-6 btn btn-primary" aria-label="Return to payrolls list">
+                <button @onclick="@(() => Navigation.NavigateTo("/payrolls/list"))" class="mt-6 btn btn-primary" aria-label="Return to payrolls list">
                     Back to Payrolls
                 </button>
             </div>
@@ -49,7 +49,7 @@
                     </button>
                     <div class="flex gap-3">
                         <Authorized Permission="@Permissions.ManagePayrolls">
-                            <button @onclick="@(() => Navigation.NavigateTo($\"/payrolls/edit/{Id}\"))" 
+                            <button @onclick="@(() => Navigation.NavigateTo($"/payrolls/edit/{Id}"))" 
                                     class="btn btn-secondary"
                                     aria-label="Edit payroll">
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -306,7 +306,7 @@
                     <div class="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl shadow-md p-6 border border-cyan-100">
                         <h3 class="text-lg font-bold text-gray-900 mb-4">Quick Actions</h3>
                         <div class="space-y-3">
-                            <button @onclick="@(() => Navigation.NavigateTo($\"/payrolls/edit/{Id}\"))" 
+                            <button @onclick="@(() => Navigation.NavigateTo($"/payrolls/edit/{Id}"))" 
                                     class="btn btn-secondary w-full">
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -332,6 +332,7 @@
         }
     </div>
 </div>
+</RequireAuth>
 
 @code {
     [Parameter] public int Id { get; set; }
@@ -406,4 +407,3 @@
         }
     }
 }
-</RequireAuth>

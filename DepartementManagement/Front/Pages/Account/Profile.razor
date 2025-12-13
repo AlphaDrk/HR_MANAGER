@@ -3,6 +3,7 @@
 @using BlazorApp2.Authorization
 @using BlazorApp2.Services
 @using System.ComponentModel.DataAnnotations
+@using System.Net.Http.Headers
 @inject IUserManagementService UserManagementService
 @inject IAuthService AuthService
 @inject UserState UserState
@@ -342,10 +343,10 @@
         try
         {
             // Validate file type
-            var allowedTypes = new[] { "image/jpeg", "image/jpg", "image/png" };
+            var allowedTypes = new[] { "image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp" };
             if (!allowedTypes.Contains(e.File.ContentType.ToLower()))
             {
-                ToastService.Show("Validation Error", "Only JPG and PNG images are allowed.", ToastLevel.Error);
+                ToastService.Show("Validation Error", "Only JPG, PNG, GIF, and WebP images are allowed.", ToastLevel.Error);
                 return;
             }
 
@@ -357,14 +358,7 @@
                 return;
             }
 
-            // Convert to base64 for now (can be improved to upload directly to server)
-            using var stream = e.File.OpenReadStream(maxFileSize);
-            using var memoryStream = new MemoryStream();
-            await stream.CopyToAsync(memoryStream);
-            var base64 = Convert.ToBase64String(memoryStream.ToArray());
-            var photoUrl = $"data:{e.File.ContentType};base64,{base64}";
-
-            // Update profile with photo URL
+            // Get username
             var username = UserState.Username;
             if (string.IsNullOrEmpty(username))
             {
@@ -372,20 +366,39 @@
                 return;
             }
 
-            var updateDto = new UpdateUserProfileDTO
-            {
-                PhotoUrl = photoUrl
-            };
+            // Upload file to server
+            using var content = new MultipartFormDataContent();
+            using var fileStream = e.File.OpenReadStream(maxFileSize);
+            using var memoryStream = new MemoryStream();
+            await fileStream.CopyToAsync(memoryStream);
+            memoryStream.Position = 0;
 
-            var success = await UserManagementService.UpdateUserProfile(username, updateDto);
-            if (success)
+            var fileContent = new StreamContent(memoryStream);
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(e.File.ContentType);
+            content.Add(fileContent, "photo", e.File.Name);
+
+            var response = await HttpClient.PostAsync($"/api/Account/users/{username}/upload-photo", content);
+
+            if (response.IsSuccessStatusCode)
             {
-                ToastService.Show("Success", "Photo uploaded successfully!", ToastLevel.Success);
-                await LoadProfile();
+                var result = await response.Content.ReadFromJsonAsync<PhotoUploadResult>();
+                if (result?.PhotoUrl != null)
+                {
+                    _profileModel.PhotoUrl = result.PhotoUrl;
+                    // Force image refresh by adding timestamp to URL
+                    _profileModel.PhotoUrl = $"{result.PhotoUrl}?t={DateTime.UtcNow.Ticks}";
+                    ToastService.Show("Success", "Photo uploaded successfully!", ToastLevel.Success);
+                    await LoadProfile();
+                }
+                else
+                {
+                    ToastService.Show("Error", "Failed to process uploaded photo.", ToastLevel.Error);
+                }
             }
             else
             {
-                ToastService.Show("Error", "Failed to upload photo. Please try again.", ToastLevel.Error);
+                var errorMessage = await response.Content.ReadAsStringAsync();
+                ToastService.Show("Upload Error", errorMessage, ToastLevel.Error);
             }
         }
         catch (Exception ex)
@@ -598,6 +611,8 @@
         public string Email { get; set; } = string.Empty;
 
         public string? FullName { get; set; }
+        
+        public string? PhotoUrl { get; set; }
     }
 
     public class ChangePasswordModel
@@ -662,3 +677,9 @@
     </div>
 }
 
+@code {
+    private class PhotoUploadResult
+    {
+        public string PhotoUrl { get; set; }
+    }
+}

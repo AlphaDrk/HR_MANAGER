@@ -35,6 +35,8 @@ namespace BlazorApp2.Authorization
         // 🏖️ Leave Management
         public const string ViewAllLeaves = "Permissions.Leaves.ViewAll";               // 👁️ View all leaves
         public const string ViewOwnLeaves = "Permissions.Leaves.ViewOwn";                 // 👤 View own leaves
+        public const string CreateOwnLeave = "Permissions.Leaves.CreateOwn";             // ➕ Create own leave
+        public const string EditOwnLeave = "Permissions.Leaves.EditOwn";                 // ✏️ Edit own leave
         public const string ApproveLeaves = "Permissions.Leaves.Approve";                 // ✅ Approve leaves
         public const string ManageLeaves = "Permissions.Leaves.Manage";                  // ⚙️ Manage leaves
 
@@ -77,7 +79,6 @@ namespace BlazorApp2.Authorization
     {
         public const string Admin = "Admin";           // 👑 Full system access
         public const string Manager = "Manager";       // 👨‍💼 Department management
-        public const string User = "User";             // 👤 Standard access
-        public const string Employee = "Employee";     // 🧑 Basic employee access
+        public const string Employee = "Employee";     // 🧑 Employee access
     }
 }

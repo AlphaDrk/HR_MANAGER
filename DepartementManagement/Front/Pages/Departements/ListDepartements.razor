@@ -104,6 +104,20 @@
                 Template = dept => @<span class="font-semibold">@dept.DepartmentName</span>,
                 Sortable = true,
                 SortExpression = d => d.DepartmentName ?? ""
+            },
+            new DataTableColumn<Departement>
+            {
+                Header = builder => { builder.AddContent(0, "Manager"); },
+                Template = dept => @<span>@(string.IsNullOrWhiteSpace(dept.ManagerName) ? "-" : dept.ManagerName)</span>,
+                Sortable = true,
+                SortExpression = d => d.ManagerName ?? ""
+            },
+            new DataTableColumn<Departement>
+            {
+                Header = builder => { builder.AddContent(0, "Employees"); },
+                Template = dept => @<span class="badge badge-info">@dept.EmployeeCount</span>,
+                Sortable = true,
+                SortExpression = d => d.EmployeeCount
             }
         };
     }

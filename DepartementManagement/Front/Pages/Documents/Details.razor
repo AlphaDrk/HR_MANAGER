@@ -29,7 +29,7 @@
                 </svg>
                 <h3 class="mt-4 text-xl font-semibold text-gray-900">Document not found</h3>
                 <p class="mt-2 text-gray-600">The document you're looking for doesn't exist or has been deleted.</p>
-                <button @onclick="@(() => Navigation.NavigateTo(\"/documents/list\"))" class="mt-6 btn btn-primary" aria-label="Return to documents list">
+                <button @onclick="@(() => Navigation.NavigateTo("/documents/list"))" class="mt-6 btn btn-primary" aria-label="Return to documents list">
                     Back to Documents
                 </button>
             </div>
@@ -49,7 +49,7 @@
                     </button>
                     <div class="flex gap-3">
                         <Authorized Permission="@Permissions.ManageDocuments">
-                            <button @onclick="@(() => Navigation.NavigateTo($\"/documents/edit/{Id}\"))" 
+                            <button @onclick="@(() => Navigation.NavigateTo($"/documents/edit/{Id}"))" 
                                     class="btn btn-secondary"
                                     aria-label="Edit document">
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -360,6 +360,7 @@
         }
     </div>
 </div>
+</RequireAuth>
 
 @code {
     [Parameter] public int Id { get; set; }
@@ -460,4 +461,3 @@
         }
     }
 }
-</RequireAuth>

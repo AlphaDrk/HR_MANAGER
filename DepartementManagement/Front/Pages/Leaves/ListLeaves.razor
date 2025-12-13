@@ -37,7 +37,7 @@
                 </svg>
                 Refresh
             </button>
-            <Authorized Permission="@Permissions.ManageLeaves">
+            <Authorized Permissions="@(new[] { Permissions.ManageLeaves, Permissions.CreateOwnLeave })" RequireAll="false">
                 <button class="btn btn-primary" @onclick="Create" aria-label="Create new leave request">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-6-6h12" />
@@ -55,7 +55,7 @@
                SearchPlaceholder="Search leaves by employee, type, or status..."
                EmptyTitle="No leave requests found"
                EmptyMessage="Start by creating a leave request"
-               EmptyActionText="@(AuthService.HasPermission(Permissions.ManageLeaves) ? "Request Leave" : null)"
+               EmptyActionText="@(AuthService.HasAnyPermission(Permissions.ManageLeaves, Permissions.CreateOwnLeave) ? "Request Leave" : null)"
                EmptyAction="@GetEmptyAction"
                SearchPredicate="@SearchPredicate"
                OnSearchTermChanged="@OnSearchTermChanged">
@@ -266,7 +266,7 @@
 
     private void Create() => navigationManager.NavigateTo("/Leaves/Create");
 
-    EventCallback GetEmptyAction => AuthService.HasPermission(Permissions.ManageLeaves) 
+    EventCallback GetEmptyAction => AuthService.HasAnyPermission(Permissions.ManageLeaves, Permissions.CreateOwnLeave) 
         ? EventCallback.Factory.Create(this, Create) 
         : EventCallback.Empty;
 

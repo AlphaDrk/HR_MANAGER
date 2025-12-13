@@ -218,19 +218,17 @@
     private string GetPrimaryRole()
     {
         if (UserState.Roles.Count == 0)
-            return "User";
+            return "Employee";
 
-        // Priority: Admin > Manager > User > Employee
+        // Priority: Admin > Manager > Employee
         if (UserState.HasRole(Roles.Admin))
             return "Administrator";
         if (UserState.HasRole(Roles.Manager))
             return "Manager";
-        if (UserState.HasRole(Roles.User))
-            return "User";
         if (UserState.HasRole(Roles.Employee))
             return "Employee";
 
-        return UserState.Roles.FirstOrDefault() ?? "User";
+        return UserState.Roles.FirstOrDefault() ?? "Employee";
     }
 
     private string GetRoleIcon()
@@ -239,8 +237,6 @@
             return "👑";
         if (UserState.HasRole(Roles.Manager))
             return "👨‍💼";
-        if (UserState.HasRole(Roles.User))
-            return "👤";
         if (UserState.HasRole(Roles.Employee))
             return "🧑";
         

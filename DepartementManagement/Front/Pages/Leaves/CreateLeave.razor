@@ -5,8 +5,11 @@
 @inject IEmployeeServices employeeServices
 @inject NavigationManager navigationManager
 @inject ToastService ToastService
+@inject UserState UserState
+@inject IEmployeeAccessService EmployeeAccessService
+@inject AuthorizationService AuthService
 
-<RequireAuth RequirePermission="@Permissions.ManageLeaves">
+<RequireAuth RequirePermissions="@(new[] { Permissions.ManageLeaves, Permissions.CreateOwnLeave })" RequireAll="false">
     @if (_isLoading)
     {
         <div class="flex min-h-screen items-center justify-center">
@@ -46,15 +49,39 @@
                             </h3>
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div>
-                                    <label class="form-label" for="employeeId">Employee</label>
-                                    <InputSelect id="employeeId" class="form-control" @bind-Value="Model.EmployeeId">
-                                        <option value="0">Select employee</option>
-                                        @foreach (var emp in _employees)
+                                    @if (AuthService.HasPermission(Permissions.ManageLeaves))
+                                    {
+                                        <!-- Admin/Manager: Can select any employee -->
+                                        <label class="form-label" for="employeeId">Employee</label>
+                                        <InputSelect id="employeeId" class="form-control" @bind-Value="Model.EmployeeId">
+                                            <option value="0">Select employee</option>
+                                            @foreach (var emp in _employees)
+                                            {
+                                                <option value="@emp.EmployeeId">@emp.FirstName @emp.LastName</option>
+                                            }
+                                        </InputSelect>
+                                        <ValidationMessage For="@(() => Model.EmployeeId)" class="text-red-600" />
+                                    }
+                                    else
+                                    {
+                                        <!-- Regular Employee: Auto-selected and disabled -->
+                                        <label class="form-label" for="employeeName">Employee</label>
+                                        @if (Model.EmployeeId > 0)
                                         {
-                                            <option value="@emp.EmployeeId">@emp.FirstName @emp.LastName</option>
+                                            <div class="form-control bg-gray-50 border border-gray-300 flex items-center py-2 px-3 rounded cursor-not-allowed">
+                                                <span class="text-gray-700 font-medium">@_currentEmployeeName</span>
+                                            </div>
+                                            <input type="hidden" name="Model.EmployeeId" value="@Model.EmployeeId" />
+                                            <small class="text-gray-500 mt-1 block text-xs">You can only request leave for yourself</small>
                                         }
-                                    </InputSelect>
-                                    <ValidationMessage For="@(() => Model.EmployeeId)" class="text-red-600" />
+                                        else
+                                        {
+                                            <div class="form-control bg-red-50 border border-red-300 flex items-center py-2 px-3 rounded">
+                                                <span class="text-red-700 font-medium">@_currentEmployeeName - No employee record found</span>
+                                            </div>
+                                            <small class="text-red-600 mt-1 block text-xs">Please contact HR to create your employee profile</small>
+                                        }
+                                    }
                                 </div>
                                 <div>
                                     <label class="form-label" for="leaveType">Leave type</label>
@@ -133,7 +160,7 @@
                                 }
                                 Cancel
                             </button>
-                            <button type="submit" class="btn btn-primary" disabled="@_isSubmitting" aria-label="Submit leave request">
+                            <button type="submit" class="btn btn-primary" disabled="@(_isSubmitting || (!AuthService.HasPermission(Permissions.ManageLeaves) && Model.EmployeeId <= 0))" aria-label="Submit leave request">
                                 @if (_isSubmitting)
                                 {
                                     <div class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2"></div>
@@ -158,6 +185,7 @@
 @code{
     private BlazorApp2.Models.Leave Model { get; set; } = new() { StartDate = DateTime.Today, EndDate = DateTime.Today.AddDays(1), Status = "Pending" };
     private List<BlazorApp2.Models.Employee> _employees = new();
+    private string _currentEmployeeName = string.Empty;
     private bool _isSubmitting;
     private bool _isLoading = true;
 
@@ -166,11 +194,31 @@
         try
         {
             _isLoading = true;
+
+            // Load all employees first
             _employees = await employeeServices.GetEmployees();
+
+            // If user is not admin/manager, auto-populate their own employee info
+            if (!AuthService.HasPermission(Permissions.ManageLeaves))
+            {
+                var currentEmployee = await EmployeeAccessService.GetCurrentEmployeeAsync();
+                if (currentEmployee != null)
+                {
+                    Model.EmployeeId = currentEmployee.EmployeeId;
+                    _currentEmployeeName = $"{currentEmployee.FirstName} {currentEmployee.LastName}";
+                }
+                else
+                {
+                    // Employee record not found - show username instead and disable form
+                    _currentEmployeeName = UserState.Username ?? "Unknown User";
+                    ToastService.Show("Warning", $"No employee record found for user '{UserState.Username}'. An administrator needs to create your employee profile in the Employees section before you can request leave.", ToastLevel.Warning);
+                    return;
+                }
+            }
         }
         catch (Exception ex)
         {
-            ToastService.Show("Error", $"Failed to load employees: {ex.Message}", ToastLevel.Error);
+            ToastService.Show("Error", $"Failed to load data: {ex.Message}", ToastLevel.Error);
         }
         finally
         {

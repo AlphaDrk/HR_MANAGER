@@ -458,9 +458,9 @@
         _isPrinting = true;
         try
         {
-            // Use browser's print functionality
+            // Trigger browser print dialog
             await JSRuntime.InvokeVoidAsync("window.print");
-            ToastService.Show("Print", "Print dialog opened. Select your printer and settings.", ToastLevel.Info);
+            ToastService.Show("Print", "Print dialog opened. Please adjust settings and print.", ToastLevel.Info);
         }
         catch (Exception ex)
         {

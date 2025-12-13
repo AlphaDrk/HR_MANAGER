@@ -151,8 +151,8 @@ namespace BlazorApp2.Authorization
 
                 // Leave management
                 "/Leaves" => HasAnyPermission(Permissions.ViewAllLeaves, Permissions.ViewOwnLeaves),
-                "/Leaves/Create" => HasPermission(Permissions.ManageLeaves),
-                "/Leaves/Edit" => HasPermission(Permissions.ManageLeaves),
+                "/Leaves/Create" => HasAnyPermission(Permissions.ManageLeaves, Permissions.CreateOwnLeave),
+                "/Leaves/Edit" => HasAnyPermission(Permissions.ManageLeaves, Permissions.EditOwnLeave),
 
                 // Contract management
                 "/Contracts" => HasAnyPermission(Permissions.ViewAllContracts, Permissions.ViewOwnContract),
