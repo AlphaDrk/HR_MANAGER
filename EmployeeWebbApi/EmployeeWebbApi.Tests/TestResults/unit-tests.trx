@@ -1,0 +1,378 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="269d4e0b-8a95-4bd4-9c2c-dd869aae2683" name="Farhat@DESKTOP-I7RGQ53 2025-12-10 12:10:44" runUser="DESKTOP-I7RGQ53\Farhat" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2025-12-10T12:10:44.6687030+01:00" queuing="2025-12-10T12:10:44.6687035+01:00" start="2025-12-10T12:10:43.9460771+01:00" finish="2025-12-10T12:10:44.7042437+01:00" />
+  <TestSettings name="default" id="988719d3-1c9e-4c29-bcd5-5569668c3f2c">
+    <Deployment runDeploymentRoot="Farhat_DESKTOP-I7RGQ53_2025-12-10_12_10_44" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="563138ca-0c02-4eb8-a35b-e340a7db0e6b" testId="8ec995e0-d942-68df-8df8-f5cbb7c273a5" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: &quot;J&quot;, lastName: &quot;Smith&quot;, email: &quot;email@company.com&quot;)" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0005607" startTime="2025-12-10T12:10:44.6027488+01:00" endTime="2025-12-10T12:10:44.6027490+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="563138ca-0c02-4eb8-a35b-e340a7db0e6b">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected type to be Microsoft.AspNetCore.Mvc.BadRequestObjectResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+   at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(String firstName, String lastName, String email) in C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs:line 253&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7484ecd6-2b6f-4d8e-aa1e-d85f8f559fed" testId="1b5ede5c-4d21-df4f-44d6-1155bf9598b6" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.Search_ByName_ReturnsCorrectResults(searchTerm: &quot;John&quot;, expectedCount: 2)" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0002967" startTime="2025-12-10T12:10:44.5975356+01:00" endTime="2025-12-10T12:10:44.5975356+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7484ecd6-2b6f-4d8e-aa1e-d85f8f559fed" />
+    <UnitTestResult executionId="d76d38ea-e08e-4eea-b991-eaf36a0bbf8a" testId="e5bc6ef9-6f42-da7d-e873-571475f247bb" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: &quot;&quot;, lastName: &quot;Smith&quot;, email: &quot;email@company.com&quot;)" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0008701" startTime="2025-12-10T12:10:44.6019376+01:00" endTime="2025-12-10T12:10:44.6019377+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d76d38ea-e08e-4eea-b991-eaf36a0bbf8a">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected type to be Microsoft.AspNetCore.Mvc.BadRequestObjectResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+   at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(String firstName, String lastName, String email) in C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs:line 253&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ef2672d7-5bfb-4ffb-918e-4789aeafe60b" testId="daacb30d-8f24-3184-b429-e9d616814113" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.Search_ByName_ReturnsCorrectResults(searchTerm: &quot;xyz&quot;, expectedCount: 0)" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0046118" startTime="2025-12-10T12:10:44.5966350+01:00" endTime="2025-12-10T12:10:44.5966356+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ef2672d7-5bfb-4ffb-918e-4789aeafe60b" />
+    <UnitTestResult executionId="23970735-d7ea-4a5d-bc0b-be4d21d5e8da" testId="7a410d48-8978-9fd3-c1f7-a53e32b590d6" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: &quot;Jane&quot;, lastName: &quot;&quot;, email: &quot;email@company.com&quot;)" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0003870" startTime="2025-12-10T12:10:44.6304937+01:00" endTime="2025-12-10T12:10:44.6304940+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="23970735-d7ea-4a5d-bc0b-be4d21d5e8da">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected type to be Microsoft.AspNetCore.Mvc.BadRequestObjectResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+   at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(String firstName, String lastName, String email) in C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs:line 253&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="96519d9e-81dc-44e2-ac47-e9f58e09be40" testId="213f0dd1-2930-886c-b15f-8f2c0e91d1be" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.Search_ByName_ReturnsCorrectResults(searchTerm: &quot;Doe&quot;, expectedCount: 1)" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0005626" startTime="2025-12-10T12:10:44.5972206+01:00" endTime="2025-12-10T12:10:44.5972207+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="96519d9e-81dc-44e2-ac47-e9f58e09be40" />
+    <UnitTestResult executionId="987e2ddb-f7c2-44eb-abb0-6708a47af86f" testId="f8ef760c-56fd-e3b1-8f83-b6ba69175464" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.DeleteEmployee_ExistingEmployee_ReturnNoContent_AndSoftDeletes" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0016714" startTime="2025-12-10T12:10:44.6396706+01:00" endTime="2025-12-10T12:10:44.6396706+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="987e2ddb-f7c2-44eb-abb0-6708a47af86f">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected type to be Microsoft.AspNetCore.Mvc.NoContentResult, but found Microsoft.AspNetCore.Mvc.OkObjectResult.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+   at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.DeleteEmployee_ExistingEmployee_ReturnNoContent_AndSoftDeletes() in C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs:line 275&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="13ea6b43-2f57-4eb5-ad1a-e5ea5d643ef4" testId="832806e6-85f0-0d9c-b0ad-d1c1597332d4" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.DeleteEmployee_NonExistentEmployee_ReturnsNotFound" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0023733" startTime="2025-12-10T12:10:44.6306268+01:00" endTime="2025-12-10T12:10:44.6306268+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="13ea6b43-2f57-4eb5-ad1a-e5ea5d643ef4" />
+    <UnitTestResult executionId="89081d9a-7f11-4fb8-8b6d-1231cf029fb7" testId="8c616700-6d75-afe5-68df-8dea0b225834" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.GetEmployees_AsEmployee_ReturnsOnlySelf" computerName="DESKTOP-I7RGQ53" duration="00:00:00.1525813" startTime="2025-12-10T12:10:44.5873880+01:00" endTime="2025-12-10T12:10:44.5874055+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="89081d9a-7f11-4fb8-8b6d-1231cf029fb7">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected type to be Microsoft.AspNetCore.Mvc.OkObjectResult, but found Microsoft.AspNetCore.Mvc.ObjectResult.</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+   at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.GetEmployees_AsEmployee_ReturnsOnlySelf() in C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs:line 183&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="749d6770-a88c-43d1-84d3-c3ba2188a706" testId="94d7d635-f2ac-9848-dfce-4ffcb7e00c21" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithValidData_ReturnsCreated" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0065632" startTime="2025-12-10T12:10:44.6392716+01:00" endTime="2025-12-10T12:10:44.6392720+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="749d6770-a88c-43d1-84d3-c3ba2188a706">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected type to be Microsoft.AspNetCore.Mvc.CreatedAtActionResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+   at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithValidData_ReturnsCreated() in C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs:line 218&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e8b04158-18ea-41b2-b4be-09c78c001bb8" testId="7a59b981-6bbd-c18a-68a8-ee8085ab24d9" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.GetEmployees_AsManager_ReturnsOnlyDepartmentEmployees" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0087823" startTime="2025-12-10T12:10:44.5921676+01:00" endTime="2025-12-10T12:10:44.5921678+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e8b04158-18ea-41b2-b4be-09c78c001bb8" />
+    <UnitTestResult executionId="95274fe9-ff2d-4f8c-ac1e-eec823eaef29" testId="7d6d5d6b-f1be-9f9d-deb5-a8b3e6e1a5ec" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.GetEmployees_AsAdmin_ReturnsAllEmployees" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0026557" startTime="2025-12-10T12:10:44.6397063+01:00" endTime="2025-12-10T12:10:44.6397063+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="95274fe9-ff2d-4f8c-ac1e-eec823eaef29" />
+    <UnitTestResult executionId="05eb9ad8-c4ae-46cd-8aef-17f2cfc0261f" testId="72668793-d5cc-4a30-2b52-6df14e7c972d" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: &quot;Jane&quot;, lastName: &quot;Smith&quot;, email: &quot;invalid-email&quot;)" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0005498" startTime="2025-12-10T12:10:44.6035894+01:00" endTime="2025-12-10T12:10:44.6035895+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="05eb9ad8-c4ae-46cd-8aef-17f2cfc0261f">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected type to be Microsoft.AspNetCore.Mvc.BadRequestObjectResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+   at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(String firstName, String lastName, String email) in C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs:line 253&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5ca37e08-5d4f-42f3-9de4-bdca478ac896" testId="bdef814b-8df1-64e5-1939-8f29cc68864f" testName="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: &quot;Jane&quot;, lastName: &quot;Smith&quot;, email: &quot;&quot;)" computerName="DESKTOP-I7RGQ53" duration="00:00:00.0026019" startTime="2025-12-10T12:10:44.6011691+01:00" endTime="2025-12-10T12:10:44.6011693+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5ca37e08-5d4f-42f3-9de4-bdca478ac896">
+      <Output>
+        <ErrorInfo>
+          <Message>Expected type to be Microsoft.AspNetCore.Mvc.BadRequestObjectResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].</Message>
+          <StackTrace>   at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+   at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+   at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+   at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+   at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+   at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+   at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(String firstName, String lastName, String email) in C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs:line 253&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: &quot;J&quot;, lastName: &quot;Smith&quot;, email: &quot;email@company.com&quot;)" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="8ec995e0-d942-68df-8df8-f5cbb7c273a5">
+      <Execution id="563138ca-0c02-4eb8-a35b-e340a7db0e6b" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="AddEmployee_WithInvalidData_ReturnsBadRequest" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.Search_ByName_ReturnsCorrectResults(searchTerm: &quot;John&quot;, expectedCount: 2)" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="1b5ede5c-4d21-df4f-44d6-1155bf9598b6">
+      <Execution id="7484ecd6-2b6f-4d8e-aa1e-d85f8f559fed" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="Search_ByName_ReturnsCorrectResults" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.GetEmployees_AsEmployee_ReturnsOnlySelf" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="8c616700-6d75-afe5-68df-8dea0b225834">
+      <Execution id="89081d9a-7f11-4fb8-8b6d-1231cf029fb7" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="GetEmployees_AsEmployee_ReturnsOnlySelf" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: &quot;&quot;, lastName: &quot;Smith&quot;, email: &quot;email@company.com&quot;)" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="e5bc6ef9-6f42-da7d-e873-571475f247bb">
+      <Execution id="d76d38ea-e08e-4eea-b991-eaf36a0bbf8a" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="AddEmployee_WithInvalidData_ReturnsBadRequest" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: &quot;Jane&quot;, lastName: &quot;&quot;, email: &quot;email@company.com&quot;)" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="7a410d48-8978-9fd3-c1f7-a53e32b590d6">
+      <Execution id="23970735-d7ea-4a5d-bc0b-be4d21d5e8da" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="AddEmployee_WithInvalidData_ReturnsBadRequest" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.Search_ByName_ReturnsCorrectResults(searchTerm: &quot;xyz&quot;, expectedCount: 0)" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="daacb30d-8f24-3184-b429-e9d616814113">
+      <Execution id="ef2672d7-5bfb-4ffb-918e-4789aeafe60b" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="Search_ByName_ReturnsCorrectResults" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: &quot;Jane&quot;, lastName: &quot;Smith&quot;, email: &quot;invalid-email&quot;)" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="72668793-d5cc-4a30-2b52-6df14e7c972d">
+      <Execution id="05eb9ad8-c4ae-46cd-8aef-17f2cfc0261f" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="AddEmployee_WithInvalidData_ReturnsBadRequest" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: &quot;Jane&quot;, lastName: &quot;Smith&quot;, email: &quot;&quot;)" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="bdef814b-8df1-64e5-1939-8f29cc68864f">
+      <Execution id="5ca37e08-5d4f-42f3-9de4-bdca478ac896" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="AddEmployee_WithInvalidData_ReturnsBadRequest" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.DeleteEmployee_ExistingEmployee_ReturnNoContent_AndSoftDeletes" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="f8ef760c-56fd-e3b1-8f83-b6ba69175464">
+      <Execution id="987e2ddb-f7c2-44eb-abb0-6708a47af86f" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="DeleteEmployee_ExistingEmployee_ReturnNoContent_AndSoftDeletes" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.Search_ByName_ReturnsCorrectResults(searchTerm: &quot;Doe&quot;, expectedCount: 1)" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="213f0dd1-2930-886c-b15f-8f2c0e91d1be">
+      <Execution id="96519d9e-81dc-44e2-ac47-e9f58e09be40" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="Search_ByName_ReturnsCorrectResults" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.GetEmployees_AsAdmin_ReturnsAllEmployees" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="7d6d5d6b-f1be-9f9d-deb5-a8b3e6e1a5ec">
+      <Execution id="95274fe9-ff2d-4f8c-ac1e-eec823eaef29" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="GetEmployees_AsAdmin_ReturnsAllEmployees" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.DeleteEmployee_NonExistentEmployee_ReturnsNotFound" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="832806e6-85f0-0d9c-b0ad-d1c1597332d4">
+      <Execution id="13ea6b43-2f57-4eb5-ad1a-e5ea5d643ef4" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="DeleteEmployee_NonExistentEmployee_ReturnsNotFound" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.GetEmployees_AsManager_ReturnsOnlyDepartmentEmployees" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="7a59b981-6bbd-c18a-68a8-ee8085ab24d9">
+      <Execution id="e8b04158-18ea-41b2-b4be-09c78c001bb8" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="GetEmployees_AsManager_ReturnsOnlyDepartmentEmployees" />
+    </UnitTest>
+    <UnitTest name="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithValidData_ReturnsCreated" storage="c:\users\farhat\source\repos\employeewebbapi\employeewebbapi.tests\bin\debug\net8.0\employeewebbapi.tests.dll" id="94d7d635-f2ac-9848-dfce-4ffcb7e00c21">
+      <Execution id="749d6770-a88c-43d1-84d3-c3ba2188a706" />
+      <TestMethod codeBase="C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\bin\Debug\net8.0\EmployeeWebbApi.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests" name="AddEmployee_WithValidData_ReturnsCreated" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="8ec995e0-d942-68df-8df8-f5cbb7c273a5" executionId="563138ca-0c02-4eb8-a35b-e340a7db0e6b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1b5ede5c-4d21-df4f-44d6-1155bf9598b6" executionId="7484ecd6-2b6f-4d8e-aa1e-d85f8f559fed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e5bc6ef9-6f42-da7d-e873-571475f247bb" executionId="d76d38ea-e08e-4eea-b991-eaf36a0bbf8a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="daacb30d-8f24-3184-b429-e9d616814113" executionId="ef2672d7-5bfb-4ffb-918e-4789aeafe60b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7a410d48-8978-9fd3-c1f7-a53e32b590d6" executionId="23970735-d7ea-4a5d-bc0b-be4d21d5e8da" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="213f0dd1-2930-886c-b15f-8f2c0e91d1be" executionId="96519d9e-81dc-44e2-ac47-e9f58e09be40" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f8ef760c-56fd-e3b1-8f83-b6ba69175464" executionId="987e2ddb-f7c2-44eb-abb0-6708a47af86f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="832806e6-85f0-0d9c-b0ad-d1c1597332d4" executionId="13ea6b43-2f57-4eb5-ad1a-e5ea5d643ef4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8c616700-6d75-afe5-68df-8dea0b225834" executionId="89081d9a-7f11-4fb8-8b6d-1231cf029fb7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="94d7d635-f2ac-9848-dfce-4ffcb7e00c21" executionId="749d6770-a88c-43d1-84d3-c3ba2188a706" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7a59b981-6bbd-c18a-68a8-ee8085ab24d9" executionId="e8b04158-18ea-41b2-b4be-09c78c001bb8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7d6d5d6b-f1be-9f9d-deb5-a8b3e6e1a5ec" executionId="95274fe9-ff2d-4f8c-ac1e-eec823eaef29" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="72668793-d5cc-4a30-2b52-6df14e7c972d" executionId="05eb9ad8-c4ae-46cd-8aef-17f2cfc0261f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bdef814b-8df1-64e5-1939-8f29cc68864f" executionId="5ca37e08-5d4f-42f3-9de4-bdca478ac896" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="14" executed="14" passed="6" failed="8" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.5.4.1+b9eacec401 (64-bit .NET 8.0.21)&#xD;
+[xUnit.net 00:00:00.07]   Discovering: EmployeeWebbApi.Tests&#xD;
+[xUnit.net 00:00:00.12]   Discovered:  EmployeeWebbApi.Tests&#xD;
+[xUnit.net 00:00:00.12]   Starting:    EmployeeWebbApi.Tests&#xD;
+[xUnit.net 00:00:00.31]       Expected type to be Microsoft.AspNetCore.Mvc.OkObjectResult, but found Microsoft.AspNetCore.Mvc.ObjectResult.&#xD;
+[xUnit.net 00:00:00.31]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.31]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:00.31]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:00.31]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:00.31]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.31]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.31]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:00.31]            at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.31]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.31]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.31]         C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs(183,0): at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.GetEmployees_AsEmployee_ReturnsOnlySelf()&#xD;
+[xUnit.net 00:00:00.31]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.32]       Expected type to be Microsoft.AspNetCore.Mvc.BadRequestObjectResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].&#xD;
+[xUnit.net 00:00:00.32]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs(253,0): at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(String firstName, String lastName, String email)&#xD;
+[xUnit.net 00:00:00.32]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.32]       Expected type to be Microsoft.AspNetCore.Mvc.BadRequestObjectResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].&#xD;
+[xUnit.net 00:00:00.32]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs(253,0): at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(String firstName, String lastName, String email)&#xD;
+[xUnit.net 00:00:00.32]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.32]       Expected type to be Microsoft.AspNetCore.Mvc.BadRequestObjectResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].&#xD;
+[xUnit.net 00:00:00.32]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs(253,0): at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(String firstName, String lastName, String email)&#xD;
+[xUnit.net 00:00:00.32]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.32]       Expected type to be Microsoft.AspNetCore.Mvc.BadRequestObjectResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].&#xD;
+[xUnit.net 00:00:00.32]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.32]         C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs(253,0): at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(String firstName, String lastName, String email)&#xD;
+[xUnit.net 00:00:00.32]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.35]       Expected type to be Microsoft.AspNetCore.Mvc.BadRequestObjectResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].&#xD;
+[xUnit.net 00:00:00.35]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.35]         C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs(253,0): at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(String firstName, String lastName, String email)&#xD;
+[xUnit.net 00:00:00.35]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.35]       Expected type to be Microsoft.AspNetCore.Mvc.CreatedAtActionResult, but found Microsoft.AspNetCore.Mvc.ActionResult`1[[MesClasses.Models.Employee, MesClasses, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].&#xD;
+[xUnit.net 00:00:00.35]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:00.35]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.36]         C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs(218,0): at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithValidData_ReturnsCreated()&#xD;
+[xUnit.net 00:00:00.36]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.36]       Expected type to be Microsoft.AspNetCore.Mvc.NoContentResult, but found Microsoft.AspNetCore.Mvc.OkObjectResult.&#xD;
+[xUnit.net 00:00:00.36]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Execution.XUnit2TestFramework.Throw(String message)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Execution.TestFrameworkProvider.Throw(String message)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Execution.DefaultAssertionStrategy.HandleFailure(String message)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Execution.AssertionScope.FailWith(Func`1 failReasonFunc)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Execution.AssertionScope.FailWith(String message)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Types.TypeAssertions.Be(Type expected, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType(Type expectedType, String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.36]            at FluentAssertions.Primitives.ReferenceTypeAssertions`2.BeOfType[T](String because, Object[] becauseArgs)&#xD;
+[xUnit.net 00:00:00.36]         C:\Users\Farhat\source\repos\EmployeeWebbApi\EmployeeWebbApi.Tests\UnitTests\EmployeeControllerTests.cs(275,0): at EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.DeleteEmployee_ExistingEmployee_ReturnNoContent_AndSoftDeletes()&#xD;
+[xUnit.net 00:00:00.36]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.36]   Finished:    EmployeeWebbApi.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="DESKTOP-I7RGQ53" outcome="Error" timestamp="2025-12-10T12:10:44.5849980+01:00">
+        <Text>[xUnit.net 00:00:00.31]     EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.GetEmployees_AsEmployee_ReturnsOnlySelf [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-I7RGQ53" outcome="Error" timestamp="2025-12-10T12:10:44.6010100+01:00">
+        <Text>[xUnit.net 00:00:00.32]     EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: "Jane", lastName: "Smith", email: "") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-I7RGQ53" outcome="Error" timestamp="2025-12-10T12:10:44.6017771+01:00">
+        <Text>[xUnit.net 00:00:00.32]     EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: "", lastName: "Smith", email: "email@company.com") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-I7RGQ53" outcome="Error" timestamp="2025-12-10T12:10:44.6025620+01:00">
+        <Text>[xUnit.net 00:00:00.32]     EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: "J", lastName: "Smith", email: "email@company.com") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-I7RGQ53" outcome="Error" timestamp="2025-12-10T12:10:44.6032453+01:00">
+        <Text>[xUnit.net 00:00:00.32]     EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: "Jane", lastName: "Smith", email: "invalid-email") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-I7RGQ53" outcome="Error" timestamp="2025-12-10T12:10:44.6771088+01:00">
+        <Text>[xUnit.net 00:00:00.35]     EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithInvalidData_ReturnsBadRequest(firstName: "Jane", lastName: "", email: "email@company.com") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-I7RGQ53" outcome="Error" timestamp="2025-12-10T12:10:44.6772188+01:00">
+        <Text>[xUnit.net 00:00:00.35]     EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.AddEmployee_WithValidData_ReturnsCreated [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DESKTOP-I7RGQ53" outcome="Error" timestamp="2025-12-10T12:10:44.6773642+01:00">
+        <Text>[xUnit.net 00:00:00.36]     EmployeeWebbApi.Tests.UnitTests.Controllers.EmployeeControllerTests.DeleteEmployee_ExistingEmployee_ReturnNoContent_AndSoftDeletes [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

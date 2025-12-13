@@ -15,17 +15,20 @@ namespace EmployeeWebbApi.Controllers
     {
         private readonly IEmployeeRepository _employeeRepository;
         private readonly EmployeeWebbApi.Services.IExportService _exportService;
+        private readonly EmployeeWebbApi.Services.IFileStorageService _fileStorageService;
         private readonly IWebHostEnvironment _environment;
         private readonly ILogger<EmployeeController> _logger;
 
         public EmployeeController(
             IEmployeeRepository employeeRepository,
             EmployeeWebbApi.Services.IExportService exportService,
+            EmployeeWebbApi.Services.IFileStorageService fileStorageService,
             IWebHostEnvironment environment,
             ILogger<EmployeeController> logger)
         {
             _employeeRepository = employeeRepository;
             _exportService = exportService;
+            _fileStorageService = fileStorageService;
             _environment = environment;
             _logger = logger;
         }
@@ -202,11 +205,12 @@ namespace EmployeeWebbApi.Controllers
                 if (string.IsNullOrWhiteSpace(employee.Email))
                     ModelState.AddModelError("email", "Email is required.");
                 
-                if (string.IsNullOrWhiteSpace(employee.Gender))
-                    ModelState.AddModelError("gender", "Gender is required.");
+                // Gender and Address are optional for now
+                // if (string.IsNullOrWhiteSpace(employee.Gender))
+                //     ModelState.AddModelError("gender", "Gender is required.");
                 
-                if (string.IsNullOrWhiteSpace(employee.Address))
-                    ModelState.AddModelError("address", "Address is required.");
+                // if (string.IsNullOrWhiteSpace(employee.Address))
+                //     ModelState.AddModelError("address", "Address is required.");
                 
                 if (employee.DepartmentId <= 0)
                     ModelState.AddModelError("departmentId", "Department is required.");
@@ -291,36 +295,23 @@ namespace EmployeeWebbApi.Controllers
                 if (employee == null)
                     return NotFound(new { message = "Employee not found" });
 
-                // Create uploads directory if it doesn't exist
-                var uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "photos");
-                Directory.CreateDirectory(uploadsFolder);
-
                 // Delete old photo if exists
                 if (!string.IsNullOrEmpty(employee.PhotoUrl))
                 {
-                    var oldPhotoPath = Path.Combine(_environment.WebRootPath, employee.PhotoUrl.TrimStart('/'));
-                    if (System.IO.File.Exists(oldPhotoPath))
-                    {
-                        System.IO.File.Delete(oldPhotoPath);
-                    }
+                    await _fileStorageService.DeleteFileAsync(employee.PhotoUrl);
                 }
 
-                // Generate unique filename
-                var fileExtension = Path.GetExtension(photo.FileName);
-                var uniqueFileName = $"employee_{id}_{Guid.NewGuid()}{fileExtension}";
-                var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                // Save file to disk
-                using (var stream = new FileStream(filePath, FileMode.Create))
+                // Save new photo using FileStorageService
+                using (var stream = photo.OpenReadStream())
                 {
-                    await photo.CopyToAsync(stream);
+                    var photoPath = await _fileStorageService.SaveEmployeePhotoAsync(id, stream, photo.FileName);
+                    
+                    // Update employee photo URL
+                    employee.PhotoUrl = photoPath;
+                    await _employeeRepository.UpdateEmployee(employee);
+                    
+                    return Ok(new { photoUrl = employee.PhotoUrl });
                 }
-
-                // Update employee photo URL
-                employee.PhotoUrl = $"/uploads/photos/{uniqueFileName}";
-                await _employeeRepository.UpdateEmployee(employee);
-
-                return Ok(new { photoUrl = employee.PhotoUrl });
             }
             catch (Exception ex)
             {
@@ -359,6 +350,62 @@ namespace EmployeeWebbApi.Controllers
             catch (Exception)
             {
                 return StatusCode(500, "Error searching employees");
+            }
+        }
+
+        [HttpPost("{id:int}/assign-position")]
+        [PermissionRequired(Permissions.ManagePositions)]
+        public async Task<IActionResult> AssignToPosition(int id, [FromBody] AssignPositionRequest request)
+        {
+            try
+            {
+                var employee = await _employeeRepository.GetEmployee(id);
+                if (employee == null)
+                    return NotFound(new { message = "Employee not found", code = "NOT_FOUND" });
+
+                employee.PositionId = request.PositionId;
+                var updated = await _employeeRepository.UpdateEmployee(employee);
+                
+                if (updated != null)
+                {
+                    _logger.LogInformation("Employee {EmployeeId} assigned to position {PositionId}", id, request.PositionId);
+                    return Ok(new { message = "Employee assigned to position successfully" });
+                }
+                
+                return StatusCode(500, new { message = "Failed to assign position", code = "UPDATE_FAILED" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error assigning employee {EmployeeId} to position", id);
+                return StatusCode(500, new { message = "An error occurred while assigning position", code = "INTERNAL_ERROR" });
+            }
+        }
+
+        [HttpDelete("{id:int}/remove-position")]
+        [PermissionRequired(Permissions.ManagePositions)]
+        public async Task<IActionResult> RemoveFromPosition(int id)
+        {
+            try
+            {
+                var employee = await _employeeRepository.GetEmployee(id);
+                if (employee == null)
+                    return NotFound(new { message = "Employee not found", code = "NOT_FOUND" });
+
+                employee.PositionId = null;
+                var updated = await _employeeRepository.UpdateEmployee(employee);
+                
+                if (updated != null)
+                {
+                    _logger.LogInformation("Employee {EmployeeId} removed from position", id);
+                    return Ok(new { message = "Employee removed from position successfully" });
+                }
+                
+                return StatusCode(500, new { message = "Failed to remove position", code = "UPDATE_FAILED" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error removing employee {EmployeeId} from position", id);
+                return StatusCode(500, new { message = "An error occurred while removing position", code = "INTERNAL_ERROR" });
             }
         }
 
@@ -512,5 +559,10 @@ namespace EmployeeWebbApi.Controllers
     public class BulkExportRequest
     {
         public List<int> Ids { get; set; } = new();
+    }
+
+    public class AssignPositionRequest
+    {
+        public int PositionId { get; set; }
     }
 }

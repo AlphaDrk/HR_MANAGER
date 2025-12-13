@@ -14,7 +14,6 @@ namespace EmployeeWebbApi.Authorization
             {
                 Roles.Admin => GetAdminPermissions(),
                 Roles.Manager => GetManagerPermissions(),
-                Roles.User => GetUserPermissions(),
                 Roles.Employee => GetEmployeePermissions(),
                 _ => new List<string>()
             };
@@ -116,45 +115,33 @@ namespace EmployeeWebbApi.Authorization
             };
         }
 
-        private static List<string> GetUserPermissions()
-        {
-            return new List<string>
-            {
-                // Basic viewing permissions
-                Permissions.ViewAllEmployees,
-                Permissions.ViewDepartments,
-                Permissions.ViewProjects,
-                Permissions.ViewTrainings,
-                Permissions.ViewPositions,
-                Permissions.ViewNotifications,
-
-                // Own data access
-                Permissions.ViewOwnEmployee,
-                Permissions.ViewOwnPayroll,
-                Permissions.ViewOwnLeaves,
-                Permissions.ViewOwnEvaluations,
-                Permissions.ViewOwnDocuments,
-                Permissions.ViewOwnContract
-            };
-        }
-
         private static List<string> GetEmployeePermissions()
         {
             return new List<string>
             {
-                // Strictly own data only
+                // Own data access (read/write)
                 Permissions.ViewOwnEmployee,
+                Permissions.EditOwnEmployee,
                 Permissions.ViewOwnPayroll,
                 Permissions.ViewOwnLeaves,
+                Permissions.CreateOwnLeave,
+                Permissions.EditOwnLeave,
                 Permissions.ViewOwnEvaluations,
                 Permissions.ViewOwnDocuments,
                 Permissions.ViewOwnContract,
 
-                // Basic view permissions (non-sensitive)
+                // Basic view permissions (read-only organizational data)
+                Permissions.ViewAllEmployees,
                 Permissions.ViewDepartments,
+                Permissions.ViewProjects,
                 Permissions.ViewTrainings,
+                Permissions.RegisterForTraining,
                 Permissions.ViewPositions,
-                Permissions.ViewNotifications
+                Permissions.ViewNotifications,
+
+                // Analytics - Dashboard access
+                Permissions.ViewAnalytics,
+                Permissions.ExportData
             };
         }
     }

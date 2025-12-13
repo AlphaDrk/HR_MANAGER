@@ -25,11 +25,9 @@ namespace MesClasses.Models
 
         public DateTime? BirthDate { get; set; }
 
-        [Required]
-        public string Gender { get; set; } = string.Empty;
+        public string? Gender { get; set; }
 
-        [Required]
-        public string Address { get; set; } = string.Empty;
+        public string? Address { get; set; }
 
         [Phone]
         public string PhoneNumber { get; set; } = string.Empty;

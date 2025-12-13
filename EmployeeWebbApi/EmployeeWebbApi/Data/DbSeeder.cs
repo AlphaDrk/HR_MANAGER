@@ -110,7 +110,6 @@ namespace EmployeeWebbApi.Data
                 if (environment.IsDevelopment())
                 {
                     await SeedTestUser(userManager, "manager", "manager@hrms.com", "Manager@123", Roles.Manager, logger);
-                    await SeedTestUser(userManager, "user", "user@hrms.com", "User@123", Roles.User, logger);
                     await SeedTestUser(userManager, "employee", "employee@hrms.com", "Employee@123", Roles.Employee, logger);
                 }
             }

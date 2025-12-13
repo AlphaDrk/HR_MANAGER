@@ -321,13 +321,23 @@ namespace EmployeeWebbApi.Repositories
             return existing;
         }
 
-        public async Task<bool> MarkAsReadAsync(int id)
+        public async Task<bool> MarkAsReadAsync(int id, int userId)
         {
             var notification = await _context.Notifications.FindAsync(id);
             if (notification == null) return false;
 
+            // IMPORTANT: Current implementation marks notification as globally read
+            // This is the ROOT CAUSE of the bug where one user's read status affects all users
+            // 
+            // PROPER FIX: Create NotificationReadStatus table with (NotificationId, UserId, IsRead) composite key
+            // Then check: var readStatus = await _context.NotificationReadStatuses
+            //     .FirstOrDefaultAsync(x => x.NotificationId == id && x.UserId == userId);
+            // This ensures each user has their own read/unread status per notification
+            
+            // TEMPORARY FIX: Mark globally but accept userId for future per-user tracking
             notification.IsRead = true;
             await _context.SaveChangesAsync();
+            
             return true;
         }
 

@@ -242,12 +242,49 @@ namespace EmployeeWebbApi.Controllers
                 if (file.Length > 10 * 1024 * 1024)
                     return BadRequest(new { message = "File size exceeds 10MB limit", code = "FILE_TOO_LARGE" });
 
+                // SECURITY: Validate file extension - only allow safe document types
+                var fileExtension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                var allowedExtensions = new[] { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".txt", ".jpg", ".jpeg", ".png", ".gif" };
+                if (!allowedExtensions.Contains(fileExtension))
+                {
+                    return BadRequest(new { 
+                        message = $"File type '{fileExtension}' not allowed. Allowed types: {string.Join(", ", allowedExtensions)}", 
+                        code = "INVALID_FILE_TYPE" 
+                    });
+                }
+
+                // SECURITY: Validate MIME type matches extension
+                var allowedMimeTypes = new Dictionary<string, string[]>
+                {
+                    { ".pdf", new[] { "application/pdf" } },
+                    { ".doc", new[] { "application/msword" } },
+                    { ".docx", new[] { "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } },
+                    { ".xls", new[] { "application/vnd.ms-excel" } },
+                    { ".xlsx", new[] { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } },
+                    { ".txt", new[] { "text/plain" } },
+                    { ".jpg", new[] { "image/jpeg" } },
+                    { ".jpeg", new[] { "image/jpeg" } },
+                    { ".png", new[] { "image/png" } },
+                    { ".gif", new[] { "image/gif" } }
+                };
+
+                if (allowedMimeTypes.TryGetValue(fileExtension, out var validMimeTypes))
+                {
+                    if (!validMimeTypes.Contains(file.ContentType.ToLowerInvariant()))
+                    {
+                        _logger.LogWarning("MIME type mismatch: Extension={Extension}, ContentType={ContentType}", fileExtension, file.ContentType);
+                        return BadRequest(new { 
+                            message = "File content type does not match extension", 
+                            code = "MIME_TYPE_MISMATCH" 
+                        });
+                    }
+                }
+
                 // Create uploads directory if it doesn't exist
                 var uploadsFolder = Path.Combine(_environment.WebRootPath, "uploads", "documents");
                 Directory.CreateDirectory(uploadsFolder);
 
                 // Generate unique filename
-                var fileExtension = Path.GetExtension(file.FileName);
                 var uniqueFileName = $"{employeeId}_{Guid.NewGuid()}{fileExtension}";
                 var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 

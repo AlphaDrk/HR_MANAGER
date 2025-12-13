@@ -42,7 +42,9 @@ namespace EmployeeWebbApi.Repositories
         Task<Notification?> GetByIdAsync(int id);
         Task<Notification> CreateAsync(Notification notification);
         Task<Notification?> UpdateAsync(int id, Notification notification);
-        Task<bool> MarkAsReadAsync(int id);
+        
+        Task<bool> MarkAsReadAsync(int id, int userId);
+        
         Task<bool> DeleteAsync(int id);
     }
 

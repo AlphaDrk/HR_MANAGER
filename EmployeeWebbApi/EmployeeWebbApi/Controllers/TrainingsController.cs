@@ -98,6 +98,13 @@ namespace EmployeeWebbApi.Controllers
                 if (!ModelState.IsValid)
                     return BadRequest(new { message = "Validation failed", code = "VALIDATION_ERROR", errors = ModelState });
 
+                // Additional validation
+                if (createDto.EndDate < createDto.StartDate)
+                    return BadRequest(new { message = "End date must be after or equal to start date", code = "INVALID_DATE_RANGE" });
+
+                if (createDto.MaxParticipants < 0)
+                    return BadRequest(new { message = "Max participants cannot be negative. Use 0 for unlimited capacity.", code = "INVALID_CAPACITY" });
+
                 // Map DTO to model
                 var training = new Training
                 {
@@ -140,7 +147,7 @@ namespace EmployeeWebbApi.Controllers
         }
 
         [HttpPost("{id}/register")]
-        [PermissionRequired(Permissions.ViewTrainings)]
+        [PermissionRequired(Permissions.ManageTrainings, Permissions.RegisterForTraining)]
         public async Task<ActionResult> RegisterParticipant(int id, [FromBody] int employeeId)
         {
             try
@@ -171,11 +178,14 @@ namespace EmployeeWebbApi.Controllers
                     return Conflict(new { message = "Employee is already registered for this training", code = "ALREADY_REGISTERED" });
                 }
 
-                // Check if training is full
-                var participantCount = training.Participants?.Count ?? 0;
-                if (participantCount >= training.MaxParticipants)
+                // Check if training is full (MaxParticipants = 0 means unlimited)
+                if (training.MaxParticipants > 0)
                 {
-                    return Conflict(new { message = $"Training is full. Maximum capacity: {training.MaxParticipants}", code = "TRAINING_FULL" });
+                    var participantCount = training.Participants?.Count ?? 0;
+                    if (participantCount >= training.MaxParticipants)
+                    {
+                        return Conflict(new { message = $"Training is full. Maximum capacity: {training.MaxParticipants}", code = "TRAINING_FULL" });
+                    }
                 }
 
                 var participant = new TrainingParticipant
@@ -228,6 +238,13 @@ namespace EmployeeWebbApi.Controllers
             {
                 if (!ModelState.IsValid)
                     return BadRequest(new { message = "Validation failed", code = "VALIDATION_ERROR", errors = ModelState });
+
+                // Additional validation
+                if (training.EndDate < training.StartDate)
+                    return BadRequest(new { message = "End date must be after or equal to start date", code = "INVALID_DATE_RANGE" });
+
+                if (training.MaxParticipants < 0)
+                    return BadRequest(new { message = "Max participants cannot be negative. Use 0 for unlimited capacity.", code = "INVALID_CAPACITY" });
 
                 var updated = await _repository.UpdateAsync(id, training);
                 if (updated == null)

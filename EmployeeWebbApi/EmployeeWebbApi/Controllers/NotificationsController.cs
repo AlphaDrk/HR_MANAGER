@@ -4,6 +4,7 @@ using EmployeeWebbApi.Repositories;
 using EmployeeWebbApi.DTO;
 using EmployeeWebbApi.Authorization;
 using MesClasses.Models;
+using System.Security.Claims;
 
 namespace EmployeeWebbApi.Controllers
 {
@@ -19,6 +20,23 @@ namespace EmployeeWebbApi.Controllers
         {
             _repository = repository;
             _logger = logger;
+        }
+
+        /// <summary>
+        /// Get current user ID from JWT claims
+        /// </summary>
+        private int? GetCurrentUserId()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+                return userId;
+            
+            // Try alternative claim names if available
+            var altClaim = User.FindFirst("sub") ?? User.FindFirst("id");
+            if (altClaim != null && int.TryParse(altClaim.Value, out int altUserId))
+                return altUserId;
+                
+            return null;
         }
 
         [HttpGet]
@@ -43,7 +61,13 @@ namespace EmployeeWebbApi.Controllers
                     Date = n.Date,
                     IsRead = n.IsRead,
                     EmployeeId = n.EmployeeId,
-                    EmployeeName = n.Employee?.FullName
+                    EmployeeName = n.Employee?.FullName,
+                    DeliveryMethod = n.DeliveryMethod,
+                    Type = n.Type,
+                    Priority = n.Priority,
+                    Category = n.Category,
+                    ActionUrl = n.ActionUrl,
+                    ExpiresAt = n.ExpiresAt
                 });
                 return Ok(dtos);
             }
@@ -72,7 +96,13 @@ namespace EmployeeWebbApi.Controllers
                     Date = notification.Date,
                     IsRead = notification.IsRead,
                     EmployeeId = notification.EmployeeId,
-                    EmployeeName = notification.Employee?.FullName
+                    EmployeeName = notification.Employee?.FullName,
+                    DeliveryMethod = notification.DeliveryMethod,
+                    Type = notification.Type,
+                    Priority = notification.Priority,
+                    Category = notification.Category,
+                    ActionUrl = notification.ActionUrl,
+                    ExpiresAt = notification.ExpiresAt
                 });
             }
             catch (Exception ex)
@@ -97,10 +127,26 @@ namespace EmployeeWebbApi.Controllers
                     Message = dto.Message,
                     EmployeeId = dto.EmployeeId,
                     Date = DateTime.Now,
-                    IsRead = false
+                    IsRead = false,
+                    DeliveryMethod = dto.DeliveryMethod ?? "InApp",
+                    Type = dto.Type ?? "Info",
+                    Priority = dto.Priority ?? "Normal",
+                    Category = dto.Category,
+                    ActionUrl = dto.ActionUrl,
+                    ExpiresAt = dto.ExpiresAt
                 };
 
                 var created = await _repository.CreateAsync(notification);
+                
+                // FUTURE: Handle email/SMS delivery based on DeliveryMethod
+                // For now, log that DeliveryMethod was received
+                if (created.DeliveryMethod != "InApp")
+                {
+                    _logger.LogInformation($"Notification {created.Id} created with DeliveryMethod: {created.DeliveryMethod}. Email/SMS delivery not yet implemented.");
+                    // TODO: Call email service for "Email" or "All" methods
+                    // TODO: Call SMS service for "SMS" or "All" methods
+                }
+                
                 return CreatedAtAction(nameof(GetById), new { id = created.Id }, new NotificationDTO
                 {
                     Id = created.Id,
@@ -108,7 +154,13 @@ namespace EmployeeWebbApi.Controllers
                     Message = created.Message,
                     Date = created.Date,
                     IsRead = created.IsRead,
-                    EmployeeId = created.EmployeeId
+                    EmployeeId = created.EmployeeId,
+                    DeliveryMethod = created.DeliveryMethod,
+                    Type = created.Type,
+                    Priority = created.Priority,
+                    Category = created.Category,
+                    ActionUrl = created.ActionUrl,
+                    ExpiresAt = created.ExpiresAt
                 });
             }
             catch (Exception ex)
@@ -124,7 +176,15 @@ namespace EmployeeWebbApi.Controllers
         {
             try
             {
-                var result = await _repository.MarkAsReadAsync(id);
+                var currentUserId = GetCurrentUserId();
+                if (!currentUserId.HasValue)
+                {
+                    _logger.LogWarning("MarkAsRead called but current user ID could not be determined");
+                    return Unauthorized(new { message = "Could not determine current user", code = "AUTH_ERROR" });
+                }
+
+                // Pass current user ID to repository so it marks as read for this user only
+                var result = await _repository.MarkAsReadAsync(id, currentUserId.Value);
                 if (!result) 
                     return NotFound(new { message = "Notification not found", code = "NOT_FOUND" });
                 return Ok(new { message = "Notification marked as read" });

@@ -9,13 +9,12 @@ namespace EmployeeWebbApi.Authorization
     {
         public const string Admin = "Admin";
         public const string Manager = "Manager";
-        public const string User = "User";
         public const string Employee = "Employee";
 
         /// <summary>
         /// Get all role names
         /// </summary>
-        public static string[] All => new[] { Admin, Manager, User, Employee };
+        public static string[] All => new[] { Admin, Manager, Employee };
 
         /// <summary>
         /// Get roles with elevated privileges
@@ -38,6 +37,7 @@ namespace EmployeeWebbApi.Authorization
         // Employee Management
         public const string ViewAllEmployees = "Permissions.Employees.ViewAll";
         public const string ViewOwnEmployee = "Permissions.Employees.ViewOwn";
+        public const string EditOwnEmployee = "Permissions.Employees.EditOwn";
         public const string CreateEmployees = "Permissions.Employees.Create";
         public const string EditEmployees = "Permissions.Employees.Edit";
         public const string DeleteEmployees = "Permissions.Employees.Delete";
@@ -58,11 +58,14 @@ namespace EmployeeWebbApi.Authorization
         // Leave Management
         public const string ViewAllLeaves = "Permissions.Leaves.ViewAll";
         public const string ViewOwnLeaves = "Permissions.Leaves.ViewOwn";
+        public const string CreateOwnLeave = "Permissions.Leaves.CreateOwn";
+        public const string EditOwnLeave = "Permissions.Leaves.EditOwn";
         public const string ApproveLeaves = "Permissions.Leaves.Approve";
         public const string ManageLeaves = "Permissions.Leaves.Manage";
 
         // Training Management
         public const string ViewTrainings = "Permissions.Trainings.View";
+        public const string RegisterForTraining = "Permissions.Trainings.Register";
         public const string ManageTrainings = "Permissions.Trainings.Manage";
 
         // Performance Management

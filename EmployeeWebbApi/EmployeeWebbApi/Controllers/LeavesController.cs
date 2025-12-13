@@ -231,7 +231,7 @@ namespace EmployeeWebbApi.Controllers
         }
 
         [HttpPost]
-        [PermissionRequired(Permissions.ManageLeaves)]
+        [PermissionRequired(Permissions.ManageLeaves, Permissions.CreateOwnLeave)]
         public async Task<ActionResult<LeaveDTO>> Create([FromBody] Leave leave)
         {
             if (leave == null)
@@ -240,8 +240,8 @@ namespace EmployeeWebbApi.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            // SECURITY: Prevent ID spoofing - non-admin users can only create leaves for themselves
-            if (!HasPermission(Permissions.ViewAllLeaves)) // Only admin/managers have ViewAllLeaves
+            // SECURITY: Prevent ID spoofing - employees can only create leaves for themselves
+            if (!HasPermission(Permissions.ManageLeaves)) // Only admin/managers have ManageLeaves
             {
                 var currentEmployeeId = await GetCurrentEmployeeIdAsync();
                 if (!currentEmployeeId.HasValue)
@@ -335,7 +335,7 @@ namespace EmployeeWebbApi.Controllers
         }
 
         [HttpPut("{id}/approve")]
-        [PermissionRequired(Permissions.ApproveLeaves)]
+        [PermissionRequired(Permissions.ApproveLeaves, Permissions.ManageLeaves)]
         [RoleRequired(Roles.Manager, Roles.Admin)]
         public async Task<ActionResult<LeaveDTO>> ApproveLeave(int id, LeaveApprovalDTO approvalDto)
         {

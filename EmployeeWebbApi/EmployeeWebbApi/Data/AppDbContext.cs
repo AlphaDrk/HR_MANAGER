@@ -17,8 +17,6 @@ namespace EmployeeWebbApi.Data
         public DbSet<Training> Trainings { get; set; }
         public DbSet<TrainingParticipant> TrainingParticipants { get; set; }
         public DbSet<PerformanceEvaluation> PerformanceEvaluations { get; set; }
-        
-        // New entities
         public DbSet<Project> Projects { get; set; }
         public DbSet<EmployeeProject> EmployeeProjects { get; set; }
         public DbSet<Position> Positions { get; set; }

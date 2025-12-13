@@ -25,6 +25,7 @@ namespace EmployeeWebbApi.Controllers
         private readonly ILogger<AccountController> _logger;
         private readonly IEmailService _emailService;
         private readonly IAuditLogService _auditLogService;
+        private readonly IFileStorageService _fileStorageService;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
@@ -32,7 +33,8 @@ namespace EmployeeWebbApi.Controllers
             IConfiguration configuration,
             ILogger<AccountController> logger,
             IEmailService emailService,
-            IAuditLogService auditLogService)
+            IAuditLogService auditLogService,
+            IFileStorageService fileStorageService)
         {
             _userManager = userManager;
             _roleManager = roleManager;
@@ -40,6 +42,7 @@ namespace EmployeeWebbApi.Controllers
             _logger = logger;
             _emailService = emailService;
             _auditLogService = auditLogService;
+            _fileStorageService = fileStorageService;
         }
 
         #region Authentication Endpoints
@@ -135,9 +138,9 @@ namespace EmployeeWebbApi.Controllers
                 return BadRequest(new { message = "Registration failed.", errors = errors });
             }
 
-            // Assign default "User" role
-            await EnsureRoleExists(Roles.User);
-            await _userManager.AddToRoleAsync(applicationUser, Roles.User);
+            // Assign default "Employee" role
+            await EnsureRoleExists(Roles.Employee);
+            await _userManager.AddToRoleAsync(applicationUser, Roles.Employee);
 
             // Send activation email
             try
@@ -1252,6 +1255,70 @@ namespace EmployeeWebbApi.Controllers
                 username = User.Identity?.Name,
                 isAuthenticated = User.Identity?.IsAuthenticated ?? false
             });
+        }
+
+        [HttpPost("users/{username}/upload-photo")]
+        [Authorize]
+        [RequestSizeLimit(5 * 1024 * 1024)] // 5MB limit
+        public async Task<IActionResult> UploadUserPhoto(string username, [FromForm] IFormFile photo)
+        {
+            try
+            {
+                var currentUsername = User.FindFirst(ClaimTypes.Name)?.Value;
+                var isAdmin = User.IsInRole(Roles.Admin);
+
+                // SECURITY: Users can only upload their own photo unless they're admin
+                if (!isAdmin && currentUsername != username)
+                {
+                    return StatusCode(403, new { message = "You can only upload your own photo", code = "ACCESS_DENIED" });
+                }
+
+                if (photo == null || photo.Length == 0)
+                    return BadRequest(new { message = "No photo uploaded" });
+
+                // Validate file type
+                var allowedTypes = new[] { "image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp" };
+                if (!allowedTypes.Contains(photo.ContentType.ToLower()))
+                    return BadRequest(new { message = "Only JPG, PNG, GIF, and WebP images are allowed" });
+
+                // Validate file size (5MB)
+                if (photo.Length > 5 * 1024 * 1024)
+                    return BadRequest(new { message = "File size exceeds 5MB limit" });
+
+                // Get user
+                var user = await _userManager.FindByNameAsync(username);
+                if (user == null)
+                    return NotFound(new { message = "User not found", code = "USER_NOT_FOUND" });
+
+                // Delete old photo if exists
+                if (!string.IsNullOrEmpty(user.PhotoUrl))
+                {
+                    await _fileStorageService.DeleteFileAsync(user.PhotoUrl);
+                }
+
+                // Save new photo using FileStorageService
+                using (var stream = photo.OpenReadStream())
+                {
+                    var photoPath = await _fileStorageService.SaveUserPhotoAsync(username, stream, photo.FileName);
+                    
+                    // Update user photo URL
+                    user.PhotoUrl = photoPath;
+                    var result = await _userManager.UpdateAsync(user);
+                    
+                    if (!result.Succeeded)
+                    {
+                        return BadRequest(new { message = "Failed to update profile photo", code = "UPDATE_FAILED" });
+                    }
+
+                    _logger.LogInformation("User {Username} uploaded new profile photo", username);
+                    return Ok(new { photoUrl = user.PhotoUrl });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error uploading photo for user {Username}", username);
+                return StatusCode(500, new { message = "An error occurred while uploading the photo", code = "UPLOAD_ERROR" });
+            }
         }
 
         #endregion

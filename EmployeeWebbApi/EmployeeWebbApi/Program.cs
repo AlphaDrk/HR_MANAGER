@@ -74,6 +74,7 @@ builder.Services.AddScoped<IPerformanceEvaluationRepository, PerformanceEvaluati
 builder.Services.AddScoped<EmployeeWebbApi.Services.IExportService, EmployeeWebbApi.Services.ExportService>();
 builder.Services.AddScoped<EmployeeWebbApi.Services.IEmailService, EmployeeWebbApi.Services.EmailService>();
 builder.Services.AddScoped<EmployeeWebbApi.Services.IAuditLogService, EmployeeWebbApi.Services.AuditLogService>();
+builder.Services.AddScoped<EmployeeWebbApi.Services.IFileStorageService, EmployeeWebbApi.Services.FileStorageService>();
 
 // New entity repositories
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
@@ -188,6 +189,9 @@ else
 
 // Use CORS before auth middleware
 app.UseCors("AllowReactApp");
+
+// Enable static file serving for assets (images, documents, etc.)
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
