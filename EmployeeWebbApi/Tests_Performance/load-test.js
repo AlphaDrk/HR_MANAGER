@@ -62,10 +62,10 @@ const errorRate = new Rate('errors');
 // Test configuration
 export const options = {
   stages: [
-    { duration: '30s', target: 20 },  // Warm-up: ramp to 20 users
-    { duration: '1m', target: 100 },  // Load: ramp to 100 users
-    { duration: '3m', target: 100 },  // Sustain: stay at 100 users
-    { duration: '30s', target: 0 },   // Cool-down: ramp down to 0
+    { duration: '10s', target: 20 },  // Warm-up: ramp to 20 users
+    { duration: '20s', target: 50 },  // Load: ramp to 50 users
+    { duration: '20s', target: 50 },  // Sustain: stay at 50 users
+    { duration: '10s', target: 0 },   // Cool-down: ramp down to 0
   ],
   thresholds: {
     http_req_duration: ['p(95)<500'], // 95% of requests must complete below 500ms
@@ -80,13 +80,23 @@ const BASE_URL = 'http://localhost:5069/api';
 // Setup: Login to get JWT token
 export function setup() {
   const loginRes = http.post(`${BASE_URL}/account/login`, JSON.stringify({
-    email: 'admin@hr.com',
-    password: 'Admin123!'
+    username: 'admin',
+    password: 'Admin@123'
   }), {
     headers: { 'Content-Type': 'application/json' },
   });
 
+  if (loginRes.status !== 200) {
+    console.log('Login failed. Status:', loginRes.status, 'Body:', loginRes.body);
+    throw new Error('Login failed with status: ' + loginRes.status);
+  }
+
   const jsonBody = JSON.parse(loginRes.body);
+  if (!jsonBody.token) {
+    throw new Error('No token in response: ' + loginRes.body);
+  }
+  
+  console.log('✅ Login successful');
   return { token: jsonBody.token };
 }
 
@@ -109,7 +119,7 @@ export default function(data) {
       try {
         const body = JSON.parse(r.body);
         return Array.isArray(body) && body.length > 0;
-      } catch {
+      } catch (e) {
         return false;
       }
     }

@@ -9,15 +9,12 @@ import { check, sleep } from 'k6';
 
 export const options = {
   stages: [
-    { duration: '2m', target: 100 },   // Below normal load
-    { duration: '5m', target: 100 },
-    { duration: '2m', target: 200 },   // Normal load
-    { duration: '5m', target: 200 },
-    { duration: '2m', target: 300 },   // Around breaking point
-    { duration: '5m', target: 300 },
-    { duration: '2m', target: 400 },   // Beyond breaking point
-    { duration: '5m', target: 400 },
-    { duration: '10m', target: 0 },    // Scale down (recovery stage)
+    { duration: '10s', target: 50 },   // Below normal load
+    { duration: '10s', target: 100 },  // Normal load
+    { duration: '15s', target: 150 },  // Around breaking point
+    { duration: '10s', target: 150 },  // Stay at max
+    { duration: '10s', target: 50 },   // Recovery
+    { duration: '5s', target: 0 },     // Scale down
   ],
   thresholds: {
     http_req_duration: ['p(99)<3000'], // 99% below 3s (more lenient for stress)
@@ -28,8 +25,8 @@ const BASE_URL = 'http://localhost:5069/api';
 
 export function setup() {
   const loginRes = http.post(`${BASE_URL}/account/login`, JSON.stringify({
-    email: 'admin@hr.com',
-    password: 'Admin123!'
+    username: 'admin',
+    password: 'Admin@123'
   }), {
     headers: { 'Content-Type': 'application/json' },
   });

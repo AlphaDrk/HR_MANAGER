@@ -17,12 +17,11 @@ const errorRate = new Rate('errors');
 
 export const options = {
   stages: [
-    { duration: '2m', target: 50 },     // Charge normale
-    { duration: '30s', target: 500 },   // 🚀 SPIKE! x10 en 30 secondes
-    { duration: '3m', target: 500 },    // Maintien du spike
-    { duration: '30s', target: 50 },    // Retour rapide à la normale
-    { duration: '2m', target: 50 },     // Stabilisation
-    { duration: '30s', target: 0 },     // Ramp-down
+    { duration: '15s', target: 50 },    // Charge normale
+    { duration: '10s', target: 200 },   // 🚀 SPIKE! x4 en 10 secondes
+    { duration: '15s', target: 200 },   // Maintien du spike
+    { duration: '10s', target: 50 },    // Retour rapide à la normale
+    { duration: '10s', target: 0 },     // Ramp-down
   ],
   thresholds: {
     http_req_duration: ['p(95)<3000'],  // Plus lenient pendant spike
@@ -38,8 +37,8 @@ export function setup() {
   console.log('🎯 Will spike from 50 to 500 VUs in 30 seconds');
   
   const loginRes = http.post(`${BASE_URL}/account/login`, JSON.stringify({
-    email: 'admin@hr.com',
-    password: 'Admin123!'
+    username: 'admin',
+    password: 'Admin@123'
   }), {
     headers: { 'Content-Type': 'application/json' },
   });

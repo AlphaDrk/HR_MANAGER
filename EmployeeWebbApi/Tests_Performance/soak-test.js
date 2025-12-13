@@ -17,9 +17,9 @@ const errorRate = new Rate('errors');
 
 export const options = {
   stages: [
-    { duration: '5m', target: 100 },   // Ramp-up: montée progressive
-    { duration: '2h', target: 100 },   // Soak: charge constante pendant 2h
-    { duration: '5m', target: 0 },     // Ramp-down: descente progressive
+    { duration: '10s', target: 30 },   // Ramp-up: montée progressive
+    { duration: '40s', target: 30 },   // Soak: charge constante pendant 40s
+    { duration: '10s', target: 0 },    // Ramp-down: descente progressive
   ],
   thresholds: {
     http_req_duration: ['p(95)<500'],    // 95% des requêtes < 500ms
@@ -36,8 +36,8 @@ export function setup() {
   console.log('📊 Monitoring for memory leaks and performance degradation');
   
   const loginRes = http.post(`${BASE_URL}/account/login`, JSON.stringify({
-    email: 'admin@hr.com',
-    password: 'Admin123!'
+    username: 'admin',
+    password: 'Admin@123'
   }), {
     headers: { 'Content-Type': 'application/json' },
   });

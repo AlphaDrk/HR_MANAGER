@@ -12,7 +12,7 @@ export default defineConfig({
   ],
   
   use: {
-    baseURL: 'http://localhost:5000',
+    baseURL: 'http://localhost:5289',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -23,10 +23,11 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
+    // Firefox disabled - browser not installed
+    // {
+    //   name: 'firefox',
+    //   use: { ...devices['Desktop Firefox'] },
+    // },
     // WebKit tests temporarily disabled due to Blazor WASM timeout issue (BUG #144)
     // {
     //   name: 'webkit',

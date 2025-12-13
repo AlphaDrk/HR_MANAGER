@@ -1,0 +1,10 @@
+<testsuites id="" name="" tests="3" failures="0" skipped="0" errors="0" time="6.1296729999999995">
+<testsuite name="employee-workflow.spec.ts" timestamp="2025-12-13T21:42:55.849Z" hostname="chromium" tests="3" failures="0" skipped="0" time="12.714" errors="0">
+<testcase name="Complete Employee Workflow › TC-004: Login with valid credentials returns JWT" classname="employee-workflow.spec.ts" time="4.333">
+</testcase>
+<testcase name="Complete Employee Workflow › TC-005: Login with incorrect password returns error" classname="employee-workflow.spec.ts" time="3.478">
+</testcase>
+<testcase name="Complete Employee Workflow › TC-050: Admin logs in and accesses dashboard" classname="employee-workflow.spec.ts" time="4.903">
+</testcase>
+</testsuite>
+</testsuites>
